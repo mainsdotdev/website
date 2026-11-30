@@ -34,9 +34,9 @@ const HANDOFFS = [
 ];
 
 const ROUTINES = [
-  { title: "Weekly release recap", schedule: "Fridays at 4 PM", mode: "Work", state: "Active" },
-  { title: "Review open pull requests", schedule: "Mondays at 9 AM", mode: "Code", state: "Active" },
-  { title: "Refresh the launch checklist", schedule: "Thursdays at 10 AM", mode: "Work", state: "Paused" },
+  { title: "Weekly release recap", trigger: "Fridays at 4 PM", mode: "Work", state: "Active" },
+  { title: "Review open pull requests", trigger: "Mondays at 9 AM", mode: "Code", state: "Active" },
+  { title: "Draft checkout release notes", trigger: "Webhook on successful deployment", mode: "Work", state: "Dev build" },
 ];
 
 const MEMORIES = [
@@ -95,7 +95,7 @@ export function MatesFeatureSections() {
         <SectionHeader
           layout="column"
           title="Bring a Mate into the conversation."
-          description="Assign a task directly, or @mention a Mate in a Code or Work conversation. The Release team follows a checkout fix from review through Friday’s recap."
+          description="Assign a task directly, @mention a Mate in Code or Work, or start a voice chat with a Codex Mate."
           className="md:items-center md:text-center"
           titleClassName={`${SECTION_TITLE} text-balance`}
           descriptionClassName={SECTION_DESCRIPTION}
@@ -144,7 +144,7 @@ export function MatesFeatureSections() {
         <SectionHeader
           layout="column"
           title="Keep the context for next time."
-          description="Save the decisions your team keeps coming back to. When the work repeats as well, give it a schedule."
+          description="Save the decisions your team keeps coming back to. Give recurring work a routine."
           titleClassName={SECTION_TITLE}
           descriptionClassName={SECTION_DESCRIPTION}
         />
@@ -168,18 +168,18 @@ export function MatesFeatureSections() {
 
           <article className="glass-card rounded-4xl p-6 sm:p-7 lg:p-8">
             <Clock aria-hidden="true" className="mb-5 size-7 text-primary-400" />
-            <h3 className="text-xl font-semibold tracking-tight text-primary-50">Scheduled routines</h3>
+            <h3 className="text-xl font-semibold tracking-tight text-primary-50">Mate routines</h3>
             <p className="mt-3 text-base leading-relaxed text-primary-300 sm:text-lg">
-              Schedule a task in Work or a Code workspace. Run it now, pause it, or open the last run’s conversation to follow up.
+              Schedule a task in Work or a Code workspace, run it on demand, and open the last run’s chat to follow up. In development builds, a webhook can also start a routine when an external event arrives.
             </p>
             <ul className="mt-6 divide-y divide-primary-50/8 border-t border-primary-50/8">
-              {ROUTINES.map(({ title, schedule, mode, state }) => (
+              {ROUTINES.map(({ title, trigger, mode, state }) => (
                 <li key={title} className="flex items-center justify-between gap-3 py-4 last:pb-0">
                   <div>
                     <p className="text-sm font-medium text-primary-100">{title}</p>
-                    <p className="mt-1 text-xs text-primary-400">{schedule} · {mode}</p>
+                    <p className="mt-1 text-xs text-primary-400">{trigger} · {mode}</p>
                   </div>
-                  <span className="text-xs text-primary-400">{state}</span>
+                  <span className="shrink-0 text-xs text-primary-400">{state}</span>
                 </li>
               ))}
             </ul>

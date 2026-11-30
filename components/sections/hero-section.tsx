@@ -1,17 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Link from "next/link";
 import HeaderSpacer from "@/components/header-spacer";
 import { ScrambleText } from "@/components/scramble-text";
-import { Apple, Github, Windows } from "@/components/icons";
-import { MacDownloadButton } from "@/components/mac-download-button";
-import { AppStoreButton } from "@/components/app-store-button";
-import { ShortcutPillButton } from "@/components/shortcut-pill-button";
+import { usePlatformDetection } from "@/hooks/usePlatformDetection";
 import { FADE_IN_BLUR_DELAY, FADE_IN_BLUR_UP_DELAY } from "@/lib/animations";
-import { MAINS_APP_STORE_URL, MAINS_GITHUB_REPO_URL } from "@/lib/constants";
-import { usePlatformDetection, type Platform } from "@/hooks/usePlatformDetection";
 import { cn } from "@/lib/utils";
+import { HeroActions } from "./hero-actions";
+
+export { HeroActionLink, HeroActionRow, HeroActions } from "./hero-actions";
 
 const HERO_SCRAMBLE_WORDS = [
   "agents.",
@@ -24,12 +21,6 @@ const HERO_SCRAMBLE_WORDS = [
   "you.",
   "all.",
 ] as const;
-const PILL_CLASS_NAME =
-  "inline-flex max-w-full min-w-0 items-center gap-2 rounded-full px-3 py-3 text-xs font-medium transition-colors md:px-6 md:py-3 md:text-sm";
-const COMING_SOON_CLASS_NAME = cn(
-  PILL_CLASS_NAME,
-  "cursor-default bg-primary-900/50 text-primary-500"
-);
 
 /** Shared hero typography and entrance, with an optional fixed headline. */
 export function HeroHeadline({
@@ -45,34 +36,16 @@ export function HeroHeadline({
   title?: string;
   id?: string;
 }) {
-  // Sizes the headline to its longest word, so it never reflows mid-cycle.
-  const longest = words.reduce((a, b) => (a.length >= b.length ? a : b));
-
   return (
     <motion.div
       {...FADE_IN_BLUR_DELAY(0.2)}
       className="relative z-10 w-full max-w-2xl text-center"
     >
-      <h1 id={id} className="font-sans relative mx-auto inline-block w-max max-w-full text-[2rem] leading-[1.15] font-normal tracking-tight text-primary-50/95 sm:text-4xl md:text-5xl lg:text-[3.25rem]">
-        {title ?? (
-          <>
-            <span
-              aria-hidden
-              className="invisible flex flex-nowrap items-baseline justify-start gap-x-1.5"
-            >
-              <span>Mains for</span>
-              <span>{longest}</span>
-            </span>
-            <span className="absolute inset-0 flex min-w-0 flex-nowrap items-baseline justify-start gap-x-1.5 overflow-hidden">
-              <span className="shrink-0">Mains for</span>
-              <ScrambleText
-                words={[...words]}
-                interval={3000}
-                className="text-primary-200"
-              />
-            </span>
-          </>
-        )}
+      <h1
+        id={id}
+        className="font-sans relative mx-auto inline-block w-max max-w-full text-[2rem] leading-[1.15] font-normal tracking-tight text-primary-50/95 sm:text-4xl md:text-5xl lg:text-[3.25rem]"
+      >
+        {title ?? <CyclingHeadline words={words} />}
       </h1>
       <p className="mt-3 text-lg leading-snug text-primary-400 sm:text-xl md:text-xl">
         {tagline}
@@ -81,110 +54,27 @@ export function HeroHeadline({
   );
 }
 
-/** Explain that the iPhone app pairs with Mains running on a desktop. */
-function CompanionNote({ platform }: { platform: Platform }) {
-  if (platform === "other") return null;
-
-  const released = MAINS_APP_STORE_URL !== null;
-  const text =
-    platform === "ios"
-      ? released
-        ? "Mains runs on your desktop — the iPhone app pairs with it over your network."
-        : "Mains runs on your desktop — an iPhone app to pair with it is coming soon."
-      : released
-        ? "Also on iPhone: drive your runs from the couch."
-        : "Coming soon to iPhone: drive your runs from the couch.";
-
-  return (
-    <motion.p
-      {...FADE_IN_BLUR_DELAY(0.6)}
-      className="pointer-events-auto relative z-10 mt-5 text-xs text-primary-400 md:text-sm"
-    >
-      {text}{" "}
-      {platform === "mac" && MAINS_APP_STORE_URL && (
-        <Link
-          href={MAINS_APP_STORE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary-200 underline underline-offset-4 transition-colors hover:text-white"
-        >
-          Available on the App Store
-        </Link>
-      )}
-    </motion.p>
+function CyclingHeadline({ words }: { words: readonly string[] }) {
+  const cycleWords = words.length ? words : HERO_SCRAMBLE_WORDS;
+  // Reserve space for the longest word so the headline stays in place.
+  const longest = cycleWords.reduce(
+    (longest, word) => (word.length > longest.length ? word : longest),
+    ""
   );
-}
 
-function PlatformAction({ platform }: { platform: Platform }) {
-  if (platform === "ios") {
-    if (MAINS_APP_STORE_URL) return <AppStoreButton />;
-
-    return (
-      <ShortcutPillButton ariaLabel="iPhone app coming soon" className={COMING_SOON_CLASS_NAME}>
-        <Apple width={16} height={16} />
-        <span>iPhone — Coming Soon</span>
-      </ShortcutPillButton>
-    );
-  }
-
-  if (platform === "other") {
-    return (
-      <ShortcutPillButton ariaLabel="Windows version coming soon" className={COMING_SOON_CLASS_NAME}>
-        <Windows width={16} height={16} />
-        <span>Windows — Coming Soon</span>
-      </ShortcutPillButton>
-    );
-  }
-
-  return null;
-}
-
-export function HeroActionRow({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div
-      {...FADE_IN_BLUR_DELAY(0.45)}
-      // The Intel download menu opens across the companion note below.
-      className="pointer-events-auto relative z-20 mt-10 flex flex-wrap items-center justify-center gap-4"
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-export function HeroActionLink({ className, ...props }: React.ComponentProps<typeof ShortcutPillButton>) {
-  return <ShortcutPillButton {...props} className={cn(PILL_CLASS_NAME, className)} />;
-}
-
-export function HeroActions({ platform }: { platform?: Platform }) {
   return (
     <>
-      <HeroActionRow>
-        <MacDownloadButton
-          pillClassName={PILL_CLASS_NAME}
-          shortcutClassName="bg-primary-200 text-primary-950"
-        />
-
-        {platform && <PlatformAction platform={platform} />}
-
-        <HeroActionLink
-          href={MAINS_GITHUB_REPO_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          kbdShortcut="github"
-          ariaLabel="View source on GitHub (shortcut C)"
-          className={cn(
-            "text-white glass-button",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/30"
-          )}
-          shortcut="C"
-          shortcutClassName="bg-primary-800/80 text-primary"
-        >
-          <Github width={16} height={16} />
-          <span>View Source</span>
-        </HeroActionLink>
-      </HeroActionRow>
-
-      {platform && <CompanionNote platform={platform} />}
+      <span
+        aria-hidden
+        className="invisible flex flex-nowrap items-baseline justify-start gap-x-1.5"
+      >
+        <span>Mains for</span>
+        <span>{longest}</span>
+      </span>
+      <span className="absolute inset-0 flex min-w-0 flex-nowrap items-baseline justify-start gap-x-1.5 overflow-hidden">
+        <span className="shrink-0">Mains for</span>
+        <ScrambleText words={cycleWords} className="text-primary-200" />
+      </span>
     </>
   );
 }

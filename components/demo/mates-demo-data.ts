@@ -40,9 +40,9 @@ export const RELEASE_MATES = [
     name: "Quill",
     role: "Launch writing",
     team: RELEASE_TEAM,
-    avatar: "/mates/clear-glacier.webp",
-    accent: "#61abc2",
-    ink: "light-dark(#255e75, #94cede)",
+    avatar: "/mates/specialist-writer.webp",
+    accent: "#718dcc",
+    ink: "light-dark(#395288, #a7bef3)",
     instructions: "Write for the people who use the product. Link each launch claim to the change that shipped.",
     skills: ["Release Note Drafting", "Changelog Formatting"],
     turns: [
