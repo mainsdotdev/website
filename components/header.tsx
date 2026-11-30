@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Apple, Mains, MenuToggle } from "@/components/icons";
+import { Apple, Mains, MenuToggle, Sparkles } from "@/components/icons";
 import { MAINS_APP_STORE_URL, MAINS_DOWNLOAD_DMG_URL } from "@/lib/constants";
 import {
   usePlatformDetection,
@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 /** Mobile navigation shares the same links as the desktop row. */
 const NAV_LINKS = [
   { label: "Work", href: "/work" },
+  { label: "Mates", href: "/mates" },
   { label: "Atlas", href: "/atlas" },
   { label: "Bridge", href: "/bridge" },
   { label: "Changelog", href: "/changelog" },
@@ -86,6 +87,7 @@ export default function Header() {
                   )}
                 >
                   {link.label}
+                  {link.label === "Mates" ? <NewBadge /> : null}
                   {link.label === "Bridge" ? <BetaBadge /> : null}
                 </Link>
               );
@@ -193,6 +195,7 @@ function MobileMenu({ pathname }: { pathname: string }) {
               )}
             >
               {link.label}
+              {link.label === "Mates" ? <NewBadge inline /> : null}
               {link.label === "Bridge" ? <BetaBadge inline /> : null}
             </Link>
           );
@@ -202,12 +205,28 @@ function MobileMenu({ pathname }: { pathname: string }) {
   );
 }
 
+const FLOATING_BADGE_POSITION = "absolute -top-2 -right-2.5 rotate-12";
+
+function NewBadge({ inline = false }: { inline?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "mates-new-badge pointer-events-none inline-flex h-3.75 shrink-0 items-center gap-0.5 rounded-[5px] px-1.5 text-[9px] leading-none font-bold tracking-widest text-[#442a12]",
+        inline ? "ml-auto" : `${FLOATING_BADGE_POSITION} translate-x-1 -translate-y-0.5`,
+      )}
+    >
+      <Sparkles aria-hidden="true" className="size-2 shrink-0 fill-current" />
+      <span>NEW</span>
+    </span>
+  );
+}
+
 function BetaBadge({ inline = false }: { inline?: boolean }) {
   return (
     <span
       className={cn(
         "beta-badge pointer-events-none inline-flex items-center overflow-hidden rounded-full px-1.5 py-0.5 text-[9px] leading-none font-semibold tracking-[0.14em] text-[#1c1030]",
-        inline ? "relative ml-auto" : "absolute -top-2 -right-2.5 rotate-12",
+        inline ? "relative ml-auto" : FLOATING_BADGE_POSITION,
       )}
     >
       <span aria-hidden="true" className="beta-badge-sheen" />

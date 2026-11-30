@@ -24,7 +24,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       ) : pathname === "/work" ? (
         <WorkFooter />
       ) : (
-        <Footer />
+        <Footer variant={pathname === "/mates" ? "mates" : undefined} />
       )}
     </>
   );

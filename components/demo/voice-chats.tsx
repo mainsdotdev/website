@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { AgentTurn, UserTurn } from "@/components/demo/chat-turn";
 import { ChatScroll, OpenChatButton } from "@/components/demo/chat-tabs";
 import { CHAT_TABS, type ChatTabId } from "@/components/demo/chat-tabs-data";
 import { MarkdownMessage } from "@/components/demo/markdown-message";
@@ -17,6 +18,8 @@ import {
 } from "@/components/icons";
 import { OrbFlightSlot } from "@/components/orb-flight";
 
+export { AgentTurn, UserTurn };
+
 /**
  * The hero mockup's three chats, as a Codex voice conversation leaves them:
  * the call itself, which keeps its turns short and hands longer work off, and
@@ -28,32 +31,6 @@ import { OrbFlightSlot } from "@/components/orb-flight";
  */
 
 const CODE = "rounded bg-primary-50/10 px-1 py-0.5 text-[0.9em] text-primary-100";
-
-export function UserTurn({
-  children,
-  fromVoice = false,
-}: {
-  children: React.ReactNode;
-  fromVoice?: boolean;
-}) {
-  return (
-    <div className="ml-auto flex max-w-[80%] flex-col items-end gap-1">
-      {fromVoice && (
-        <span className="flex items-center gap-1 text-[9px] text-primary-400">
-          <Microphone className="size-2.5" />
-          Sent from voice conversation
-        </span>
-      )}
-      <div className="rounded-2xl bg-primary-900/50 px-3 py-2 text-[11px] leading-relaxed text-primary-200">
-        {children}
-      </div>
-    </div>
-  );
-}
-
-export function AgentTurn({ children }: { children: React.ReactNode }) {
-  return <p className="text-[10px] leading-5 text-primary-200">{children}</p>;
-}
 
 /** A collapsed tool call, the way the transcript folds one into a row. */
 function ToolRow({ icon, label }: { icon: React.ReactNode; label: string }) {

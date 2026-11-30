@@ -1,0 +1,41 @@
+---
+title: "Mains 1.0 is open source"
+date: 2026-11-24
+description: "Mains 1.0.0 for Mac is open source under the MIT license. Work with agents in Code, Work, and Chat, set up your own Mates, and control your Mac sessions from the native iPhone beta."
+author: "Mains Team"
+tags: ["changelog", "release", "product"]
+published: true
+version: "1.0.0"
+---
+
+Mains 1.0.0 is here. It gives your agents a home on your Mac, with workspaces for code, a place to work on documents, and assistants you can set up for the jobs you do regularly. The Mac app, native iPhone app, standalone server, and Bridge hub are open source under the [MIT license](https://github.com/mainsdotdev/mains/blob/v1.0.0/LICENSE).
+
+### Code, Work, and Chat
+
+Choose an agent and a mode for each space. Mains supports Claude Code, OpenAI Codex, GitHub Copilot, Cursor, and OpenCode for coding. Claude Code and Codex also support Work and Chat.
+
+- **Code** opens a Git repository with its files, terminal, and diffs. Use separate worktrees to run agents in parallel, then review changes line by line and open a pull request from Mains.
+- **Work** gives the agent files and other sources to work with. Ask it to draft a brief, analyze a spreadsheet, or put together a presentation, then open the result beside the conversation.
+- **Chat** gives the agent read-only access while you ask questions, think through a decision, or sketch out a plan.
+
+### Mates
+
+Set up a Mate with instructions for a job you come back to, such as reviewing pull requests or preparing a weekly brief. Each Mate has its own conversations and memory. Assign it a task directly, or bring it into a Code or Work conversation with an @mention.
+
+Group Mates into teams so they can share notes and delegate tasks to each other. Use routines to run a task on a schedule and come back to the conversation when you want to see what it did.
+
+### Atlas
+
+Atlas is your library for pages, documents, images, and bookmarks. Save a file from a conversation, draft a page with an agent, or keep a link with a note about why it mattered. Group related items by project or tag so you can find them again when the chat has moved on.
+
+### Bridge
+
+Bridge syncs Atlas and conversation history between your approved computers. Mains encrypts the data before it leaves your machine. You can keep individual projects local. A chat you open from another computer shows its synced history, and the computer that started the run still does the work.
+
+### Control Mains from your iPhone
+
+Mains for iPhone is rolling out through TestFlight alongside the Mac release. The app is built with SwiftUI and requires iOS 26 or later. Pair it with your computer using a QR code or a pairing link. From your phone, you can open a conversation, watch replies and tool activity as they happen, send a follow-up, and respond to approval requests. You can also browse Atlas and open files from your conversations.
+
+The paired computer runs the agents and keeps your repositories. The iPhone connects to it through Mains’ authenticated WebSocket API. The shared contracts include the [WebSocket protocol and message types](https://github.com/mainsdotdev/mains/blob/v1.0.0/packages/contracts/src/ws-protocol.ts).
+
+[Get Mains for Mac](https://github.com/mainsdotdev/mains/releases) · [Explore the source on GitHub](https://github.com/mainsdotdev/mains)

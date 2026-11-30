@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AppWindow } from "@/components/demo/app-window";
 import { GlobalDownloadGithubShortcuts } from "@/components/global-download-github-shortcuts";
 import { HeroReleaseCanvas } from "@/components/hero-release-canvas";
+import { ArrowRight, AssistantSteps } from "@/components/icons";
 import { NoOrbFlight } from "@/components/orb-flight";
 import { HeroSection } from "@/components/sections/hero-section";
 import { IntegrationsSection } from "@/components/sections/integrations-section";
@@ -53,6 +55,23 @@ export default function WorkPage() {
         </NoOrbFlight>
 
         <IntegrationsSection />
+        <section aria-labelledby="work-mates-title" className="px-5 sm:px-8">
+          <div className="glass-card flex flex-col gap-5 rounded-4xl p-5 sm:p-7 md:flex-row md:items-center md:justify-between md:gap-8">
+            <div className="flex min-w-0 items-start gap-3.5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-50/6 text-primary-200">
+                <AssistantSteps aria-hidden="true" className="size-5" />
+              </span>
+              <div>
+                <h2 id="work-mates-title" className="text-xl font-medium tracking-tight text-primary-50">Turn a recurring task into a Mate.</h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-primary-400">Give a Mate the checklist you use to draft a brief, review changes, or prepare a weekly recap.</p>
+              </div>
+            </div>
+            <Link href="/mates#mate-skills" className="glass-button inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full px-4 text-sm font-medium text-primary-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-400 md:self-auto">
+              Explore Mate skills
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
+        </section>
         <TryNowSection />
       </div>
     </main>

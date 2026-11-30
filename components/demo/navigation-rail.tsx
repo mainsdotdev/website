@@ -1,4 +1,6 @@
 import {
+  AssistantSteps,
+  Bridge,
   ClaudeMark,
   Clock,
   Codex,
@@ -12,7 +14,6 @@ import {
   Linear,
   Plugin,
   Question,
-  Relay,
   Settings,
   Task,
 } from "@/components/icons";
@@ -37,12 +38,13 @@ type RailItem = {
  * its icon's `filled` variant, as the app does.
  */
 const RAIL_ITEMS: RailItem[] = [
-  { label: "Home", icon: Home, active: true },
+  { label: "Home", icon: Home },
+  { label: "Mates", icon: AssistantSteps },
   { label: "Atlas", icon: Globe },
   { label: "Plugins", icon: Plugin, iconClassName: "-rotate-45" },
   { label: "Tasks", icon: Task },
   { label: "Pulse", icon: Clock },
-  { label: "Connect", icon: Relay },
+  { label: "Bridge", icon: Bridge },
 ];
 
 /**
@@ -64,24 +66,22 @@ const SPACES: RailItem[] = [
 ];
 
 function RailButton({
-  item: { icon: Icon, iconClassName, active },
+  item: { label, icon: Icon, iconClassName, active },
 }: {
   item: RailItem;
 }) {
+  // Bridge uses the same mark in both states.
+  const iconProps = active && Icon !== Bridge ? { filled: true } : {};
+
   return (
     <span
+      title={label}
       className={cn(
         "flex size-6 shrink-0 items-center justify-center rounded-lg",
         active ? "bg-primary-900 text-primary-50" : "text-primary-300",
       )}
     >
-      {/* Only the active destination asks for `filled`; the brand marks
-          below have no filled variant to pass it to. */}
-      {active ? (
-        <Icon className={cn("size-3.5", iconClassName)} filled />
-      ) : (
-        <Icon className={cn("size-3.5", iconClassName)} />
-      )}
+      <Icon className={cn("size-3.5", iconClassName)} {...iconProps} />
     </span>
   );
 }

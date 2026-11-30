@@ -6,7 +6,7 @@ import { getSupportDoc } from "@/lib/support";
 const SITE_URL = "https://mains.dev";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const posts = getAllPosts()
+  const posts = getAllPosts({ includeArchived: false })
     .filter((post) => post.published)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
@@ -17,6 +17,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: SITE_URL,
       lastModified: latestPostDate,
+    },
+    {
+      url: `${SITE_URL}/mates`,
     },
     {
       url: `${SITE_URL}/blog`,

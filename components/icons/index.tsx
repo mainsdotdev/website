@@ -38,6 +38,7 @@ export { default as Link } from "./link";
    so the marketing mockups draw the same marks as the product. */
 export { default as Plus } from "./plus";
 export { default as ArrowUp } from "./arrow-up";
+export { default as AssistantSteps } from "./assistant-steps";
 export { default as Asterisk } from "./asterisk";
 export { default as Attach } from "./attach";
 export { default as BoltFill } from "./bolt-fill";

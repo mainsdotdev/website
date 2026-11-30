@@ -139,30 +139,40 @@ function PlatformAction({ platform }: { platform: Platform }) {
   return null;
 }
 
-export function HeroActions({ platform }: { platform: Platform }) {
+export function HeroActionRow({ children }: { children: React.ReactNode }) {
+  return (
+    <motion.div
+      {...FADE_IN_BLUR_DELAY(0.45)}
+      // The Intel download menu opens across the companion note below.
+      className="pointer-events-auto relative z-20 mt-10 flex flex-wrap items-center justify-center gap-4"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function HeroActionLink({ className, ...props }: React.ComponentProps<typeof ShortcutPillButton>) {
+  return <ShortcutPillButton {...props} className={cn(PILL_CLASS_NAME, className)} />;
+}
+
+export function HeroActions({ platform }: { platform?: Platform }) {
   return (
     <>
-      <motion.div
-        {...FADE_IN_BLUR_DELAY(0.45)}
-        // Above the note: the Intel dropdown opens across it, and z-20 inside
-        // this row can't outrank a later sibling that shares its z-index.
-        className="pointer-events-auto relative z-20 mt-10 flex flex-wrap items-center justify-center gap-4"
-      >
+      <HeroActionRow>
         <MacDownloadButton
           pillClassName={PILL_CLASS_NAME}
           shortcutClassName="bg-primary-200 text-primary-950"
         />
 
-        <PlatformAction platform={platform} />
+        {platform && <PlatformAction platform={platform} />}
 
-        <ShortcutPillButton
+        <HeroActionLink
           href={MAINS_GITHUB_REPO_URL}
           target="_blank"
           rel="noopener noreferrer"
           kbdShortcut="github"
           ariaLabel="View source on GitHub (shortcut C)"
           className={cn(
-            PILL_CLASS_NAME,
             "text-white glass-button",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/30"
           )}
@@ -171,10 +181,10 @@ export function HeroActions({ platform }: { platform: Platform }) {
         >
           <Github width={16} height={16} />
           <span>View Source</span>
-        </ShortcutPillButton>
-      </motion.div>
+        </HeroActionLink>
+      </HeroActionRow>
 
-      <CompanionNote platform={platform} />
+      {platform && <CompanionNote platform={platform} />}
     </>
   );
 }

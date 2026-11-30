@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AtlasBackdrop } from "@/components/atlas-backdrop";
 import { BridgeBackdrop } from "@/components/bridge-backdrop";
 import { MAINS_MARK_PATH } from "@/components/icons/mains";
+import { MatesBackdrop } from "@/components/mates-backdrop";
 import {
   MAINS_APP_STORE_URL,
   MAINS_DOCS_URL,
@@ -9,13 +10,14 @@ import {
 } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-type FooterVariant = "blueprint" | "dots" | "meridians" | "bridge";
+type FooterVariant = "blueprint" | "dots" | "meridians" | "bridge" | "mates";
 
 const FOOTER_COLUMNS = [
   {
     title: "product",
     links: [
       { label: "work", href: "/work" },
+      { label: "mates", href: "/mates" },
       { label: "atlas", href: "/atlas" },
       { label: "bridge", href: "/bridge" },
       { label: "changelog", href: "/changelog" },
@@ -46,6 +48,7 @@ function FooterWordmark({ variant }: { variant: FooterVariant }) {
   const dotted = variant === "dots";
   const spherical = variant === "meridians";
   const bridge = variant === "bridge";
+  const mates = variant === "mates";
 
   return (
     <h2
@@ -59,6 +62,8 @@ function FooterWordmark({ variant }: { variant: FooterVariant }) {
         <AtlasBackdrop className="inset-0 -z-10 h-full" />
       ) : bridge ? (
         <BridgeBackdrop className="-z-10" />
+      ) : mates ? (
+        <MatesBackdrop className="-z-10 text-primary-50/10" />
       ) : (
         <span
           aria-hidden="true"
@@ -90,7 +95,7 @@ function FooterWordmark({ variant }: { variant: FooterVariant }) {
       >
         {/* The circles and extended guides expose the letters' construction. */}
         <g className="text-primary-50/8">
-          {!spherical && !bridge && (
+          {!spherical && !bridge && !mates && (
             <>
               {[
                 -244, -147, -50, 0, 32, 80, 112, 160, 192, 216, 296, 344, 376,

@@ -45,7 +45,7 @@ const CHANNELS = [
     icon: Question,
     title: "Read the docs",
     body: "docs.mains.dev",
-    note: "Setup guides for the desktop app, Relay and the iPhone app.",
+    note: "Setup guides for desktop, mobile pairing, the standalone server and Bridge.",
     href: MAINS_DOCS_URL,
     external: true,
   },

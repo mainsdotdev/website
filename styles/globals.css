@@ -220,6 +220,17 @@
   animation: beta-holo-sheen 3.6s ease-in-out infinite;
 }
 
+.mates-new-badge {
+  background:
+    radial-gradient(80% 125% at 18% 0%, #fff8dd, transparent 78%),
+    linear-gradient(112deg, #f9dfa9, #f4cf8d 58%, #e9b173);
+  box-shadow:
+    inset 0 1px 0 rgb(255 250 234 / 85%),
+    inset 0 -1px 0 rgb(128 72 30 / 24%),
+    0 1px 2px rgb(0 0 0 / 28%),
+    0 0 8px rgb(242 172 85 / 22%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .beta-badge,
   .beta-badge-sheen {

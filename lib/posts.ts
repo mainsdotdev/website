@@ -4,15 +4,20 @@ import matter from 'gray-matter';
 export type { Post } from './types';
 import type { Post } from './types';
 
-/** Release notes, one `.mdx` per release at the top of `content/`. */
+/** Listed release notes, one `.mdx` per release at the top of `content/`. */
 const contentDir = path.join(process.cwd(), 'content');
 /** Technical writing, in its own folder like `content/legal`. */
 const blogDir = path.join(contentDir, 'blog');
 
-const SOURCES = [
+const LISTED_SOURCES = [
   { dir: contentDir, category: 'changelog' },
   { dir: blogDir, category: 'blog' },
 ] as const satisfies readonly { dir: string; category: Post['category'] }[];
+
+const SOURCES = [
+  ...LISTED_SOURCES,
+  { dir: path.join(contentDir, 'changelog', 'archive'), category: 'changelog' },
+] as const;
 
 function readPost(dir: string, filename: string, category: Post['category']): Post {
   const fileContent = fs.readFileSync(path.join(dir, filename), 'utf-8');
@@ -35,8 +40,9 @@ function readPost(dir: string, filename: string, category: Post['category']): Po
   };
 }
 
-export function getAllPosts(): Post[] {
-  return SOURCES.flatMap(({ dir, category }) =>
+export function getAllPosts({ includeArchived = true }: { includeArchived?: boolean } = {}): Post[] {
+  const sources = includeArchived ? SOURCES : LISTED_SOURCES;
+  return sources.flatMap(({ dir, category }) =>
     fs.existsSync(dir)
       ? fs
           .readdirSync(dir)
