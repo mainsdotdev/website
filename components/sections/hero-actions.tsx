@@ -8,7 +8,7 @@ import { MacDownloadButton } from "@/components/mac-download-button";
 import { ShortcutPillButton } from "@/components/shortcut-pill-button";
 import type { Platform } from "@/hooks/usePlatformDetection";
 import { FADE_IN_BLUR_DELAY } from "@/lib/animations";
-import { MAINS_APP_STORE_URL, MAINS_GITHUB_REPO_URL } from "@/lib/constants";
+import { MAINS_APP_STORE_URL, MAINS_GITHUB_REPO_URL, MAINS_TESTFLIGHT_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const PILL_CLASS_NAME =
@@ -21,20 +21,15 @@ const COMING_SOON_CLASS_NAME = cn(
 const COMPANION_COPY = {
   mac: {
     released: "Also on iPhone: drive your runs from the couch.",
-    comingSoon: "Coming soon to iPhone: drive your runs from the couch.",
+    beta: "Now in beta on iPhone: drive your runs from the couch.",
   },
   ios: {
     released: "Mains runs on your desktop — the iPhone app pairs with it over your network.",
-    comingSoon: "Mains runs on your desktop — an iPhone app to pair with it is coming soon.",
+    beta: "The iPhone beta pairs with Mains running on your Mac.",
   },
 };
 
 const COMING_SOON_ACTIONS = {
-  ios: {
-    Icon: Apple,
-    ariaLabel: "iPhone app coming soon",
-    label: "iPhone — Coming Soon",
-  },
   other: {
     Icon: Windows,
     ariaLabel: "Windows version coming soon",
@@ -47,14 +42,14 @@ function CompanionNote({ platform }: { platform?: Platform }) {
   if (!platform || platform === "other") return null;
 
   const appStoreUrl = MAINS_APP_STORE_URL;
-  const { released, comingSoon } = COMPANION_COPY[platform];
+  const { released, beta } = COMPANION_COPY[platform];
 
   return (
     <motion.p
       {...FADE_IN_BLUR_DELAY(0.6)}
       className="pointer-events-auto relative z-10 mt-5 text-xs text-primary-400 md:text-sm"
     >
-      {appStoreUrl ? released : comingSoon}{" "}
+      {appStoreUrl ? released : beta}{" "}
       {platform === "mac" && appStoreUrl && (
         <Link
           href={appStoreUrl}
@@ -69,9 +64,29 @@ function CompanionNote({ platform }: { platform?: Platform }) {
   );
 }
 
+/** Prefer the store listing once released; offer the public beta until then. */
+export function IPhoneDownloadButton({ className }: { className?: string }) {
+  if (MAINS_APP_STORE_URL) return <AppStoreButton />;
+
+  return (
+    <ShortcutPillButton
+      href={MAINS_TESTFLIGHT_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      ariaLabel="Try the Mains iPhone beta on TestFlight"
+      className={cn(
+        className,
+        "text-white glass-button focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/30"
+      )}
+    >
+      <Apple width={16} height={16} />
+      <span>Join the TestFlight Beta</span>
+    </ShortcutPillButton>
+  );
+}
+
 function PlatformAction({ platform }: { platform?: Platform }) {
-  if (!platform || platform === "mac") return null;
-  if (platform === "ios" && MAINS_APP_STORE_URL) return <AppStoreButton />;
+  if (platform !== "other") return null;
 
   const { Icon, ariaLabel, label } = COMING_SOON_ACTIONS[platform];
 
@@ -110,6 +125,8 @@ export function HeroActions({ platform }: { platform?: Platform }) {
           pillClassName={PILL_CLASS_NAME}
           shortcutClassName="bg-primary-200 text-primary-950"
         />
+
+        <IPhoneDownloadButton className={PILL_CLASS_NAME} />
 
         <PlatformAction platform={platform} />
 

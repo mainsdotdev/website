@@ -47,6 +47,9 @@ export const MAINS_DOWNLOAD_DMG_X64_URL =
  */
 export const MAINS_APP_STORE_URL: string | null = null;
 
+/** Public beta for the iPhone companion app. */
+export const MAINS_TESTFLIGHT_URL = "https://testflight.apple.com/join/2Q8HzGzu";
+
 export const MAINS_GITHUB_REPO_URL = "https://github.com/mainsdotdev/mains";
 
 /** The docs are their own site, not a route on this one. */

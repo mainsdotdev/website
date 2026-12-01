@@ -1,13 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Apple, Github, Windows } from "@/components/icons";
+import { Github, Windows } from "@/components/icons";
 import { MacDownloadButton } from "@/components/mac-download-button";
-import { AppStoreButton } from "@/components/app-store-button";
+import { IPhoneDownloadButton } from "./hero-actions";
 import { CtaVoiceOrb } from "@/components/cta-voice-orb";
 import { ShortcutPillButton } from "@/components/shortcut-pill-button";
 import { FADE_IN_UP } from "@/lib/animations";
-import { MAINS_APP_STORE_URL, MAINS_GITHUB_REPO_URL } from "@/lib/constants";
+import { MAINS_GITHUB_REPO_URL } from "@/lib/constants";
 import { usePlatformDetection } from "@/hooks/usePlatformDetection";
 import { cn } from "@/lib/utils";
 
@@ -28,19 +28,9 @@ export function CtaActions({ className }: { className?: string }) {
         shortcutClassName="bg-primary-200 text-primary-950"
       />
 
-      {platform === "ios" ? (
-        MAINS_APP_STORE_URL ? (
-          <AppStoreButton />
-        ) : (
-          <ShortcutPillButton
-            ariaLabel="iPhone app coming soon"
-            className={cn(pill, "cursor-default text-primary-500 bg-primary-900/50")}
-          >
-            <Apple width={16} height={16} />
-            <span>iPhone — Coming Soon</span>
-          </ShortcutPillButton>
-        )
-      ) : platform === "other" ? (
+      <IPhoneDownloadButton className={pill} />
+
+      {platform === "other" ? (
         <ShortcutPillButton
           ariaLabel="Windows version coming soon"
           className={cn(
