@@ -158,6 +158,7 @@ export { default as DeviceDesktop } from "./device-desktop";
 export { default as DeviceLaptop } from "./device-laptop";
 
 export { default as OpenCode } from "./opencode";
+export { default as Gemini } from "./gemini";
 export { default as Code } from "./code";
 
 export { default as Bookmark } from "./bookmark";

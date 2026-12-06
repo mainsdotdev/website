@@ -1028,7 +1028,7 @@ function Run({
               }
               title={title}
             />
-            <Plus className="mb-2 size-3.5 shrink-0 text-primary-300" />
+            <Plus className="size-3.5 shrink-0 text-primary-300" />
           </>
         }
         titleBarEnd={<Web className="size-3.5" />}

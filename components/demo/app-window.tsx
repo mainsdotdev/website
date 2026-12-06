@@ -19,7 +19,7 @@ const SIDEBAR_WIDTH = "w-52";
 
 function TitleBar() {
   return (
-    <div className="flex shrink-0 items-end">
+    <div className="flex shrink-0 items-center">
       {/* Window controls live over the sidebar, so this segment matches its
           width — the tab strip belongs to the content column beside it. */}
       <div
@@ -37,9 +37,9 @@ function TitleBar() {
         <SidebarClose className="size-3.5 text-primary-200" />
       </div>
 
-      <div className="flex min-w-0 flex-1 items-end gap-2 pr-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2 pr-3">
         <ChatTabStrip />
-        <Plus className="mb-2 size-3.5 shrink-0 text-primary-500" />
+        <Plus className="size-3.5 shrink-0 text-primary-500" />
 
         <WindowToolbar />
       </div>
@@ -80,10 +80,7 @@ export function AppWindow({ className }: { className?: string }) {
           )}
         >
           <WindowStateProvider>
-            {/* One chrome layer under both the title bar and the sidebar: two
-                separately blurred layers leave a seam where they meet. The
-                opaque content column paints over its share. */}
-            <div className="relative flex h-full flex-col bg-(--demo-chrome-translucent) backdrop-blur-2xl">
+            <div className="relative flex h-full flex-col bg-(--demo-chrome)">
               <TitleBar />
 
               <div className="flex min-h-0 flex-1">

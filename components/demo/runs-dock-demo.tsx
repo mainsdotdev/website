@@ -309,7 +309,7 @@ export function RunsDockDemo({ className }: { className?: string }) {
         className="relative h-full w-full overflow-hidden text-left select-none"
       >
         {/* The window runs off the top and right: only its bottom-left corner shows. */}
-        <div className="absolute bottom-6 left-6 h-140 w-215 overflow-hidden rounded-xl bg-(--demo-chrome) text-primary-200 shadow-[0_24px_60px_-20px_var(--demo-shadow)] glass-outline">
+        <div className="absolute bottom-6 left-6 h-148 w-215 overflow-hidden rounded-xl bg-(--demo-chrome) text-primary-200 shadow-[0_24px_60px_-20px_var(--demo-shadow)] glass-outline">
           <div className="flex h-full flex-col">
             <div className="flex h-9 shrink-0 items-center gap-1.5 px-3">
               <span className="size-2.5 rounded-full bg-[#ff5f57]" />

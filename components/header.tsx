@@ -50,7 +50,7 @@ export default function Header() {
         <nav
           aria-label="Primary navigation"
           className={cn(
-            "pointer-events-auto mx-auto flex h-16 w-fit max-w-[calc(100%-16px)] items-center justify-between gap-4 bg-primary-900/40 px-4 text-primary-50 shadow-primary-500/10 backdrop-blur-3xl transition-[border-radius] duration-500 ease-spring-critical motion-reduce:transition-none sm:h-18 sm:gap-8 sm:px-6",
+            "pointer-events-auto mx-auto flex h-16 w-fit max-w-[calc(100%-16px)] items-center justify-between gap-4 bg-primary-900 px-4 text-primary-50 shadow-primary-500/10 transition-[border-radius] duration-500 ease-spring-critical motion-reduce:transition-none sm:h-18 sm:gap-8 sm:px-6",
             isDetached
               ? "rounded-[28px] sm:rounded-4xl"
               : "rounded-b-[28px] sm:rounded-b-4xl",
@@ -169,7 +169,7 @@ function MobileMenu({ pathname }: { pathname: string }) {
         aria-hidden={!isOpen}
         inert={!isOpen}
         className={cn(
-          "absolute right-0 top-full mt-3 w-52 origin-top-right rounded-2xl border border-primary-700/40 bg-primary-900/95 p-2 shadow-xl shadow-primary-950/20 backdrop-blur-3xl transition-[opacity,translate,scale,visibility] duration-300 ease-spring-critical motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:transition-none",
+          "absolute right-0 top-full mt-3 w-52 origin-top-right rounded-2xl border border-primary-700/40 bg-primary-900 p-2 shadow-xl shadow-primary-950/20 transition-[opacity,translate,scale,visibility] duration-300 ease-spring-critical motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:transition-none",
           isOpen
             ? "visible translate-y-0 scale-100 opacity-100"
             : "invisible pointer-events-none -translate-y-3 scale-95 opacity-0",

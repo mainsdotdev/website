@@ -79,8 +79,8 @@ export function McpAppDemo({ className }: { className?: string }) {
         aria-label="Mains with a Canva MCP App expanded to fill the window, editing a social card, and the chat that opened it floating over it"
         className="relative h-full w-full overflow-hidden bg-primary-950 text-left text-primary-200 select-none glass-outline"
       >
-        <div className="relative flex h-full flex-col bg-(--demo-chrome-translucent) backdrop-blur-2xl">
-          <div className="flex shrink-0 items-end">
+        <div className="relative flex h-full flex-col bg-(--demo-chrome)">
+          <div className="flex shrink-0 items-center">
             <div className={cn("flex shrink-0 items-center gap-3 px-3 py-2.5", SIDEBAR_WIDTH)}>
               <div className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-full bg-[#ff5f57]" />

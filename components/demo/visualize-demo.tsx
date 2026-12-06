@@ -2,6 +2,7 @@ import { GoLesson } from "@/components/demo/go-lesson";
 import { NavigationRail } from "@/components/demo/navigation-rail";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { Composer, TurnMeta, UserTurn } from "@/components/demo/voice-chats";
+import { WindowTab } from "@/components/demo/window-tab";
 import { WorkSidebarContent } from "@/components/demo/work-sidebar";
 import { ArrowUp, Bolt, ChevronDown, Codex, Document, Ellipsis, Gallery, Goal, Menu, SidebarClose, Web } from "@/components/icons";
 import { OrbFlightSlot } from "@/components/orb-flight";
@@ -11,7 +12,7 @@ const SIDEBAR_WIDTH = "w-52";
 
 function TitleBar() {
   return (
-    <div className="flex h-8 shrink-0 items-end">
+    <div className="flex h-8 shrink-0 items-center">
       <div className={cn("flex h-full shrink-0 items-center gap-3 px-3", SIDEBAR_WIDTH)}>
         <div aria-hidden className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-[#ff5f57]" />
@@ -20,13 +21,13 @@ function TitleBar() {
         </div>
         <SidebarClose className="size-3.5 text-primary-400" />
       </div>
-      <div className="relative flex h-7 w-32 items-center gap-1 rounded-t-xl bg-(--demo-content) px-2 text-primary-200 shadow-[inset_0_1px_0_rgb(255_255_255/12%)]">
-        <Codex className="size-3 shrink-0" />
-        <span className="text-[9px]">Learn To Play Go</span>
-        <Ellipsis className="ml-auto size-3 text-primary-500" />
-        <span aria-hidden className="absolute -right-2 bottom-0 size-2" style={{ background: "radial-gradient(circle at top right, transparent 8px, var(--demo-content) 8px)" }} />
-      </div>
-      <div aria-hidden className="mb-2 ml-auto flex items-center gap-3 pr-3 text-primary-500">
+      <WindowTab
+        title="Learn To Play Go"
+        icon={<Codex className="size-3 shrink-0" />}
+        trailing={<Ellipsis className="ml-auto size-3 shrink-0 text-primary-500" />}
+        className="w-32 gap-1 px-2"
+      />
+      <div aria-hidden className="ml-auto flex items-center gap-3 pr-3 text-primary-500">
         <Menu className="size-3.5" /><Web className="size-3.5" />
       </div>
     </div>
@@ -64,7 +65,7 @@ export function VisualizeDemo({ className }: { className?: string }) {
             <WorkSidebarContent featuredChat={{ project: "Rabbit Hole", title: "Learn To Play Go" }} />
           </aside>
 
-          <div className="mr-1 mb-1 flex min-w-0 flex-1 flex-col rounded-xl rounded-tl-none bg-(--demo-content) px-8">
+          <div className="mr-1 mb-1 flex min-w-0 flex-1 flex-col rounded-xl bg-(--demo-content) px-8">
             <div className="mx-auto flex min-h-0 w-full max-w-136 flex-1 flex-col">
               <div className="min-h-0 flex-1 overflow-y-auto pt-6 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <UserTurn>

@@ -16,7 +16,7 @@ export function HeroAnnouncement({ className }: { className?: string }) {
     <motion.div {...FADE_IN_BLUR_DELAY(0.1)} className={cn("relative z-10", className)}>
       <Link
         href={href}
-        className="group glass-outline inline-flex max-w-full items-center gap-2.5 rounded-full bg-primary-900/60 py-1 pr-3.5 pl-1 text-sm text-primary-200 backdrop-blur-sm transition-colors hover:bg-primary-900 hover:text-primary-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+        className="group inline-flex max-w-full items-center gap-2.5 rounded-full bg-primary-900 py-1 pr-3.5 pl-1 text-sm text-primary-200 transition-colors hover:bg-primary-850 hover:text-primary-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
       >
         <span className="shrink-0 rounded-full bg-primary-50 px-2 py-0.5 text-xs font-medium text-primary-950">
           {label}

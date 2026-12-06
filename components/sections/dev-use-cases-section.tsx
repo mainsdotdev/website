@@ -54,7 +54,7 @@ export const DEV_USE_CASES = [PREVIEW_DEV, REVIEW, SHIP] as const;
 const COMPUTER_USE = {
   title: "Let it use your desktop.",
   description:
-    "Ask in plain words. Codex opens your apps and clicks through them for you.",
+    "Ask in plain words. It opens your apps and clicks through them for you.",
   Icon: BrowserCursor,
   Mockup: ComputerUseDemo,
   docsPath: "codex/computer-use",

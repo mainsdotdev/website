@@ -37,7 +37,7 @@ export function PostCard({
       href={post.url}
       aria-label={`Read release notes: ${post.title}`}
       className={cn(
-        "group relative block aspect-350/400 rounded-[20px] bg-[#fbfbf8]/80 shadow-[inset_0_2px_0_#fff,0_0_2px_rgba(0,0,0,0.25),0_0_0_4px_rgba(232,231,230,0.32)] transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-primary-500 motion-reduce:transition-none",
+        "group relative block aspect-350/400 rounded-[20px] bg-primary-900 shadow-lg transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-primary-500 motion-reduce:transition-none",
         className
       )}
     >
@@ -80,11 +80,11 @@ export function PostCard({
           </div>
         )}
 
-        <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-[linear-gradient(180deg,rgba(255,255,255,0.10),rgba(255,255,255,0.20))] p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.24),inset_0_-1px_2px_rgba(0,0,0,0.1)] backdrop-blur-[10px] sm:inset-x-4 sm:bottom-4 sm:p-5">
-          <Heading className="text-balance text-[clamp(1.5rem,2vw,1.5rem)] leading-[1.15] font-normal tracking-[0.01em] [text-shadow:0_1px_3px_rgba(0,0,0,0.28)]">
-            <span className="block text-[#fff]">{titleLead}</span>
+        <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-primary-900 p-4 sm:inset-x-4 sm:bottom-4 sm:p-5">
+          <Heading className="text-balance text-[clamp(1.5rem,2vw,1.5rem)] leading-[1.15] font-normal tracking-[0.01em]">
+            <span className="block text-primary-50">{titleLead}</span>
             {titleRest && (
-              <span className="block text-[rgba(255,255,255,0.7)]">
+              <span className="block text-primary-300">
                 {titleRest}
               </span>
             )}

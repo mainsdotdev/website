@@ -3,71 +3,26 @@
 import { useLayoutEffect, useRef } from "react";
 import { CHAT_TABS, type ChatTabId } from "@/components/demo/chat-tabs-data";
 import { useWindowState } from "@/components/demo/window-state";
+import { WindowTab } from "@/components/demo/window-tab";
 import { Codex } from "@/components/icons";
-import { cn } from "@/lib/utils";
 
-/** The inverted corner that flares an active tab into the surface below. */
-function TabFlare({ side }: { side: "left" | "right" }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "absolute bottom-0 size-2",
-        side === "right" ? "-right-2" : "-left-2"
-      )}
-      style={{
-        background: `radial-gradient(circle at top ${side}, transparent 8px, var(--demo-content) 8px)`,
-      }}
-    />
-  );
-}
-
-/**
- * The title bar's chat tabs, following the app's `BaseTab`: the active tab
- * paints itself in the *content* color, rounds only its top corners, then
- * flares back out with inverted corners so it reads as merging into the
- * surface below. The first tab drops its left flare — like the app's first
- * tab beside an open sidebar — and the content column squares that corner.
- */
 export function ChatTabStrip() {
   const { activeChat, openChats, setActiveChat } = useWindowState();
 
   return (
-    <div role="tablist" aria-label="Chats" className="flex min-w-0 items-end gap-1">
-      {openChats.map((id, index) => {
+    <div role="tablist" aria-label="Chats" className="flex min-w-0 items-center gap-1">
+      {openChats.map((id) => {
         const { title } = CHAT_TABS.find((tab) => tab.id === id)!;
-        const active = id === activeChat;
         return (
-          <button
+          <WindowTab
             key={id}
-            type="button"
-            role="tab"
-            id={`work-chat-tab-${id}`}
-            aria-controls={`work-chat-panel-${id}`}
-            aria-selected={active}
+            tab={{ id: `work-chat-tab-${id}`, panelId: `work-chat-panel-${id}` }}
+            title={title}
+            icon={<Codex className="size-3 shrink-0" />}
+            active={id === activeChat}
             onClick={() => setActiveChat(id)}
-            className={cn(
-              "relative flex w-36 min-w-0 cursor-pointer items-center gap-1.5 rounded-t-xl py-1.5 pr-5 pl-2.5 text-left transition-colors",
-              active
-                ? "bg-(--demo-content) text-primary-200"
-                : "text-primary-400 hover:text-primary-200"
-            )}
-            style={
-              active
-                ? {
-                    boxShadow:
-                      "inset 0 1px 0 color-mix(in srgb, var(--color-primary) 20%, transparent)",
-                  }
-                : undefined
-            }
-          >
-            <Codex className="size-3 shrink-0" />
-            <span className="truncate text-[10px] font-medium tracking-tight">
-              {title}
-            </span>
-            {active && index > 0 && <TabFlare side="left" />}
-            {active && <TabFlare side="right" />}
-          </button>
+            className="w-36"
+          />
         );
       })}
     </div>

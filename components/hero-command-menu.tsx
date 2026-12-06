@@ -99,8 +99,7 @@ function Keycap({ children }: { children: ReactNode }) {
 }
 
 /**
- * The hero Search card's demo: the app's command menu — a glass search field
- * over a glass list of grouped rows — pointed at this site's releases and pages.
+ * The hero Search card opens a command menu for this site's releases and pages.
  * Arrow keys move, Enter opens, Escape closes; typing narrows every group.
  */
 export function HeroCommandMenu({
@@ -117,7 +116,7 @@ export function HeroCommandMenu({
       aria-label="Search mains.dev"
       onClose={onClose}
       triggerRef={triggerRef}
-      className="hero-dialog-glass mx-auto mt-[12vh] mb-auto w-[min(44rem,calc(100vw-2rem))] max-w-none overflow-visible border-0 bg-transparent p-0 text-primary-50 backdrop:bg-primary-950/60 backdrop:backdrop-blur-[2px]"
+      className="hero-command-dialog mx-auto mt-[12vh] mb-auto w-[min(44rem,calc(100vw-2rem))] max-w-none overflow-visible border-0 bg-transparent p-0 text-primary-50 backdrop:bg-primary-950/60"
     >
       {(requestClose) => <MenuBody releases={releases} requestClose={requestClose} />}
     </HeroDialog>
@@ -180,7 +179,7 @@ function MenuBody({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex h-14 shrink-0 items-center gap-3 rounded-3xl px-4 backdrop-blur-2xl backdrop-saturate-125 glass-command">
+      <div className="flex h-14 shrink-0 items-center gap-3 rounded-3xl px-4 glass-command">
         <Mains aria-hidden className="h-5 w-auto shrink-0 text-primary-400" />
         <input
           autoFocus
@@ -212,7 +211,7 @@ function MenuBody({
         <Keycap>esc</Keycap>
       </div>
 
-      <div className="overflow-hidden rounded-4xl backdrop-blur-2xl backdrop-saturate-125 glass-command">
+      <div className="overflow-hidden rounded-4xl glass-command">
         <div
           id={listId}
           role="listbox"

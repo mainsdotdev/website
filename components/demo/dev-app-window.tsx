@@ -65,7 +65,7 @@ const PROJECTS: { name: string; icon: IconComponent; tint: string; workspaces: W
 
 function TitleBar({ sessionPanel }: { sessionPanel: boolean }) {
   return (
-    <div className="flex shrink-0 items-end">
+    <div className="flex shrink-0 items-center">
       <div className={cn("flex shrink-0 items-center gap-3 px-3 py-2.5", SIDEBAR_WIDTH)}>
         <div className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-[#ff5f57]" />
@@ -75,17 +75,14 @@ function TitleBar({ sessionPanel }: { sessionPanel: boolean }) {
         <SidebarClose className="size-3.5 text-primary-200" />
       </div>
 
-      <div className="flex min-w-0 flex-1 items-end gap-2 pr-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2 pr-3">
         <WindowTab icon={<Codex className="size-3 shrink-0 text-primary-200" />} title="Confirm Full Access modal" />
-        <div className="flex w-36 min-w-0 items-center gap-1.5 py-1.5 pr-5 pl-2.5 text-primary-400">
-          <Codex className="size-3 shrink-0" />
-          <span className="truncate text-[10px] font-medium tracking-tight">Compare Floating Chat layouts</span>
-        </div>
-        <Plus className="mb-2 size-3.5 shrink-0 text-primary-500" />
+        <WindowTab icon={<Codex className="size-3 shrink-0" />} title="Compare Floating Chat layouts" active={false} className="w-36" />
+        <Plus className="size-3.5 shrink-0 text-primary-500" />
 
         {/* The app's title-bar controls: session panel, terminal, add panel and
             the right panel, drawn mirrored as the app does. */}
-        <div className="mb-2 ml-auto flex items-center gap-3 text-primary-500">
+        <div className="ml-auto flex items-center gap-3 text-primary-500">
           {/* Filled while the session panel is open, as in the app. */}
           {sessionPanel ? <SessionPanelToggle /> : <Menu className="size-3.5" />}
           <TerminalPanel className="size-3.5" />
@@ -153,13 +150,10 @@ const DESIGN_WIDTH = 1152;
 const DESIGN_HEIGHT = 684;
 
 /**
- * The opaque content surface; its top-left corner meets the active first tab,
- * so it stays square there. Its right padding is the caller's: while the
- * session panel is open, the chat pads itself out of its way, like the app's
- * content inset.
+ * The content surface adds right padding when the session panel is open.
  */
 const CONTENT_COLUMN =
-  "relative mr-1 mb-1 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl rounded-tl-none bg-(--demo-content) pl-11";
+  "relative mr-1 mb-1 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-(--demo-content) pl-11";
 
 export function DevAppWindow({
   className,
@@ -180,7 +174,7 @@ export function DevAppWindow({
   // One chrome layer under both the title bar and the sidebar, around the
   // content column.
   const chrome = (content: React.ReactNode) => (
-    <div className="relative flex h-full flex-col bg-(--demo-chrome-translucent) backdrop-blur-2xl">
+    <div className="relative flex h-full flex-col bg-(--demo-chrome)">
       <TitleBar sessionPanel={sessionPanel} />
       <div className="flex min-h-0 flex-1">
         <aside className={cn("flex shrink-0", SIDEBAR_WIDTH)}>

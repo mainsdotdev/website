@@ -191,7 +191,7 @@ export function WindowToolbar() {
   const { changesOpen, toggleChanges } = useWindowState();
 
   return (
-    <div className="mb-2 ml-auto flex items-center gap-3 text-primary-500">
+    <div className="ml-auto flex items-center gap-3 text-primary-500">
       <button
         type="button"
         onClick={toggleChanges}

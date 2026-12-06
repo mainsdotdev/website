@@ -25,7 +25,7 @@ export function HeroChatDialog({
       aria-labelledby={titleId}
       onClose={onClose}
       triggerRef={triggerRef}
-      className="m-auto max-h-[92dvh] w-[min(96vw,1220px)] max-w-none overflow-y-auto rounded-3xl border border-primary-700/15 bg-primary-950 p-0 text-primary-50 shadow-[0_32px_100px_-24px_var(--demo-shadow)] backdrop:bg-primary-950/75 backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[92dvh] w-[min(96vw,1220px)] max-w-none overflow-y-auto rounded-3xl border border-primary-700/15 bg-primary-950 p-0 text-primary-50 shadow-[0_32px_100px_-24px_var(--demo-shadow)] backdrop:bg-primary-950/75"
     >
       {(requestClose) => (
         <>

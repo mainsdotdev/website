@@ -47,12 +47,10 @@
    including the application previews built from those same classes. */
 :root {
   color-scheme: dark;
-  /* The app's dark frame (`--glass-fill-surface`, primary-900) around its
-     content (primary-950). The frame is opaque unless the user turns on
-     translucency, so the mockups draw it opaque too. */
+  /* The app's opaque frame (primary-900) around its content (primary-950). */
   --demo-chrome: #141414;
-  --demo-chrome-translucent: #141414;
   --demo-content: #0c0c0c;
+  --demo-tab-active: #222;
   --demo-shadow: rgb(0 0 0 / 45%);
   /* Code in the mockups: lib/code-theme.ts's Flexoki colours, per theme. */
   --syn-keyword: #879a39;
@@ -107,8 +105,8 @@
   --color-purple-900: #e9d5ff;
 
   --demo-chrome: #e6e4d9;
-  --demo-chrome-translucent: rgb(230 228 217 / 82%);
   --demo-content: #fffcf0;
+  --demo-tab-active: color-mix(in srgb, var(--color-primary-700) 45%, var(--demo-chrome));
   --demo-shadow: rgb(45 43 39 / 18%);
   --syn-keyword: #556b00;
   --syn-string: #1f766d;
@@ -449,8 +447,7 @@ canvas:hover {
 
   @media (min-width: 64rem) {
     /* The canvas lifts above the headline at once, but only drops back once
-       the backdrop has faded — dropping it with the pointer would pop the
-       headline out from under a blur that is still on screen. */
+       the backdrop has faded so the headline reappears smoothly. */
     .hero-release-canvas {
       transition: z-index 0s linear 450ms;
     }
@@ -567,29 +564,27 @@ canvas:hover {
     transition-duration: 220ms;
   }
 
-  /* A glass pane loses its blur while an ancestor is fading (the fading
-     element becomes its backdrop root), and the blur would pop in as the fade
-     ends. So a dialog built from glass panes fades the panes, not itself. */
-  .hero-dialog-glass,
-  .hero-dialog-glass[data-closing] {
+  /* Fade the command menu's search field and results. */
+  .hero-command-dialog,
+  .hero-command-dialog[data-closing] {
     opacity: 1;
   }
 
-  .hero-dialog-glass .glass-command {
+  .hero-command-dialog .glass-command {
     transition: opacity 220ms ease-out;
   }
 
   @starting-style {
-    .hero-dialog-glass[open] {
+    .hero-command-dialog[open] {
       opacity: 1;
     }
 
-    .hero-dialog-glass[open] .glass-command {
+    .hero-command-dialog[open] .glass-command {
       opacity: 0;
     }
   }
 
-  .hero-dialog-glass[data-closing] .glass-command {
+  .hero-command-dialog[data-closing] .glass-command {
     opacity: 0;
     transition: opacity 170ms ease-in 30ms;
   }
@@ -743,8 +738,7 @@ canvas:hover {
     font-family: theme("fontFamily.mono");
   }
 
-  /* Code blocks sit on the same lifted neutral and faint white rim as the
-     site's glass cards, with the media frames' inner radius. */
+  /* Code blocks share the media frames' corner radius. */
   .prose figure[data-rehype-pretty-code-figure] {
     margin: 2rem 0;
   }
@@ -1073,6 +1067,11 @@ canvas:hover {
   &:hover {
     --glass-tint: var(--glass-hover, var(--glass-fill));
   }
+
+  :where(.glass-effects-off) & {
+    background: var(--glass-tint);
+    background-color: rgb(from var(--glass-tint) r g b / 1);
+  }
 }
 
 @utility glass-outline {
@@ -1115,6 +1114,10 @@ canvas:hover {
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
     mask-composite: exclude;
+  }
+
+  :where(.glass-effects-off) &::before {
+    display: none;
   }
 }
 

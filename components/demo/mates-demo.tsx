@@ -54,7 +54,7 @@ function MateChoices({ selected, onSelect, conversationId }: {
 
 function MateConversation({ id, mate }: { id: string; mate: Mate }) {
   return (
-    <section id={id} aria-label={`Example chat with ${mate.name}`} className="flex min-h-0 min-w-0 flex-col rounded-xl rounded-tl-none bg-(--demo-content) text-left">
+    <section id={id} aria-label={`Example chat with ${mate.name}`} className="flex min-h-0 min-w-0 flex-col rounded-xl bg-(--demo-content) text-left">
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div className="mx-auto grid w-full max-w-140 gap-4 px-8 pt-9 pb-4">
           {mate.turns.map(({ request, lead, reply }) => (

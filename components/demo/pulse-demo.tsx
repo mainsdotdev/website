@@ -340,7 +340,7 @@ export function PulseDemo({ className }: { className?: string }) {
         </div>
 
         {draft && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/40">
             <form
               role="dialog"
               aria-modal="true"

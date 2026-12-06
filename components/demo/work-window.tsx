@@ -95,7 +95,7 @@ export function WindowFrame({
   contentClassName,
   children,
 }: {
-  /** The title bar's tabs, the first of which meets the content column. */
+  /** The title bar's tabs. */
   tabs: React.ReactNode;
   /** The icons at the title bar's right end. */
   titleBarEnd?: React.ReactNode;
@@ -108,8 +108,8 @@ export function WindowFrame({
   return (
     <div className="relative h-full w-full bg-primary-950">
       <div className="absolute inset-0 overflow-hidden text-left text-primary-200 select-none glass-outline">
-        <div className="relative flex h-full flex-col bg-(--demo-chrome-translucent) backdrop-blur-2xl">
-          <div className="flex shrink-0 items-end">
+        <div className="relative flex h-full flex-col bg-(--demo-chrome)">
+          <div className="flex shrink-0 items-center">
             <div className="flex w-52 shrink-0 items-center gap-3 px-3 py-2.5">
               <div className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-full bg-[#ff5f57]" />
@@ -118,9 +118,9 @@ export function WindowFrame({
               </div>
               <SidebarClose className="size-3.5 text-primary-200" />
             </div>
-            <div className="flex min-w-0 flex-1 items-end gap-2 pr-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2 pr-3">
               {tabs}
-              <div className="mb-2 ml-auto flex items-center gap-3 text-primary-500">{titleBarEnd}</div>
+              <div className="ml-auto flex items-center gap-3 text-primary-500">{titleBarEnd}</div>
             </div>
           </div>
 
@@ -130,9 +130,7 @@ export function WindowFrame({
               {sidebar}
             </aside>
 
-            {/* The opaque content surface; its top-left corner meets the
-                active first tab, so it stays square there. */}
-            <div className={cn("relative mr-1 mb-1 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl rounded-tl-none bg-(--demo-content)", contentClassName)}>
+            <div className={cn("relative mr-1 mb-1 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-(--demo-content)", contentClassName)}>
               {children}
             </div>
           </div>

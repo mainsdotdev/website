@@ -490,7 +490,6 @@ export function themeScopeStyle(theme: ThemePalette, appearance: ThemeAppearance
   // The app's frame is its 900 step over a 950 content surface, either way round.
   tokens["--demo-content"] = tokens["--color-primary-950"];
   tokens["--demo-chrome"] = tokens["--color-primary-900"];
-  tokens["--demo-chrome-translucent"] = tokens["--color-primary-900"];
   tokens["--demo-shadow"] = appearance === "light" ? "rgb(45 43 39 / 18%)" : "rgb(0 0 0 / 45%)";
   tokens["--color-accent"] = theme.accent;
   tokens["--color-accent-foreground"] = accentForeground(theme.accent, theme);

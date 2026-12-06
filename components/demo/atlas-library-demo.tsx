@@ -323,14 +323,13 @@ export function AtlasLibraryDemo({ className }: { className?: string }) {
         <WindowFrame
           tabs={
             <>
-              <div className="flex min-w-0 items-end gap-1">
-                {tabItems.map((item, index) => (
+              <div className="flex min-w-0 items-center gap-1">
+                {tabItems.map((item) => (
                   <WindowTab
                     key={item.id}
                     icon={<ItemMark item={item} />}
                     title={item.title}
                     active={draft?.id === item.id}
-                    showLeftFlare={index > 0}
                     onClick={() => open(item)}
                     className={cn("w-36", BUTTON)}
                   />
@@ -340,7 +339,7 @@ export function AtlasLibraryDemo({ className }: { className?: string }) {
                 type="button"
                 aria-label="New Atlas page tab"
                 onClick={() => create()}
-                className={cn("mb-2 rounded text-primary-500", BUTTON)}
+                className={cn("rounded text-primary-500", BUTTON)}
               >
                 <Plus className="size-3.5" />
               </button>
@@ -355,7 +354,6 @@ export function AtlasLibraryDemo({ className }: { className?: string }) {
             />
           }
           sidebar={sidebar}
-          contentClassName={draft?.id === tabItems[0]?.id ? undefined : "rounded-tl-xl"}
         >
           {draft ? (
             <div className="flex min-h-0 flex-1 flex-col">

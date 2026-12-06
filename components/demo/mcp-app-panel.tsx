@@ -15,10 +15,10 @@ import { cn } from "@/lib/utils";
  */
 export function McpAppTabBar({ appName }: { appName: string }) {
   return (
-    <div className="flex min-w-0 flex-1 items-end gap-2 pr-3">
+    <div className="flex min-w-0 flex-1 items-center gap-2 pr-3">
       <WindowTab title={appName} icon={<Apps className="size-3 shrink-0 text-primary-200" />} className="w-32" />
 
-      <div className="mb-2 ml-auto flex items-center gap-3 text-primary-500">
+      <div className="ml-auto flex items-center gap-3 text-primary-500">
         <Refresh className="size-3.5 rotate-180" />
         <MinimizeView className="size-3.5" />
         <Close className="size-3" />
@@ -30,7 +30,7 @@ export function McpAppTabBar({ appName }: { appName: string }) {
 /** The app's document, on the content surface. Children float over it. */
 export function McpAppSurface({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl rounded-tl-none bg-(--demo-content)", className)}>
+    <div className={cn("relative min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl bg-(--demo-content)", className)}>
       {children}
     </div>
   );

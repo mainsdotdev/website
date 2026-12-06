@@ -13,12 +13,12 @@ import { cn } from "@/lib/utils";
 /** The browser's tab strip in the title bar: one tab, with its favicon. */
 export function BrowserTabStrip({ title, favicon }: { title: string; favicon: string }) {
   return (
-    <div className="flex min-w-0 items-end gap-2">
+    <div className="flex min-w-0 items-center gap-2">
       <WindowTab
         title={title}
         icon={<Image src={favicon} alt="" width={14} height={14} className="size-3 shrink-0 rounded-[3px]" />}
       />
-      <Plus className="mb-2 size-3.5 shrink-0 text-primary-500" />
+      <Plus className="size-3.5 shrink-0 text-primary-500" />
     </div>
   );
 }

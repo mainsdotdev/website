@@ -130,7 +130,7 @@ function SettingsRow({ title, description, children }: { title: string; descript
   );
 }
 
-/** `Button` variants as the app's glass utilities draw them. */
+/** The app's secondary and danger button styles. */
 function DemoButton({ variant, className, children }: { variant: "secondary" | "danger"; className?: string; children: React.ReactNode }) {
   return (
     <span
@@ -292,7 +292,7 @@ export function BridgeSettingsDemo() {
           aria-label="Settings › Bridge in the Mains desktop app"
           className="absolute inset-0 overflow-hidden text-left text-primary-200 select-none glass-outline"
         >
-          <div className="relative flex h-full flex-col bg-(--demo-chrome-translucent) backdrop-blur-2xl">
+          <div className="relative flex h-full flex-col bg-(--demo-chrome)">
             <div className="flex w-52 shrink-0 items-center gap-3 px-3 py-2.5">
               <div className="flex items-center gap-1.5">
                 <span className="size-2.5 rounded-full bg-[#ff5f57]" />

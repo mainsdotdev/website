@@ -46,7 +46,7 @@ const DEV_PAGE: BrowserPage = {
 
 function TitleBar() {
   return (
-    <div className="flex shrink-0 items-end">
+    <div className="flex shrink-0 items-center">
       <div className={cn("flex shrink-0 items-center gap-3 px-3 py-2.5", SIDEBAR_WIDTH)}>
         <div className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-[#ff5f57]" />
@@ -56,12 +56,12 @@ function TitleBar() {
         <SidebarClose className="size-3.5 text-primary-200" />
       </div>
 
-      <div className="flex min-w-0 flex-1 items-end gap-2 pr-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2 pr-3">
         <BrowserTabStrip title="Mains — Open-Source Agent Workspace" favicon="/icons/favicon-96x96.png" />
 
         {/* The expanded browser's controls: restore the panel, the browser
             toggle (on), and the right panel. */}
-        <div className="mb-2 ml-auto flex items-center gap-3 text-primary-500">
+        <div className="ml-auto flex items-center gap-3 text-primary-500">
           <MinimizeView className="size-3.5" />
           <Web className="size-3.5 text-primary-100" filled />
           <SidebarClose className="size-3.5 rotate-180" />
@@ -180,12 +180,12 @@ export function BrowserDemo({
         aria-label="Mains with its built-in browser expanded on mains.dev, and a chat optimizing the page's media floating over it"
         className="relative h-full w-full overflow-hidden bg-primary-950 text-left text-primary-200 select-none glass-outline"
       >
-        <div className="relative flex h-full flex-col bg-(--demo-chrome-translucent) backdrop-blur-2xl">
+        <div className="relative flex h-full flex-col bg-(--demo-chrome)">
           <TitleBar />
           <div className="flex min-h-0 flex-1">
             <ProjectSidebar />
 
-            <BrowserPanel url="https://localhost:3000/" page={developer ? DEV_PAGE : PAGE} className="mr-1 mb-1 rounded-tl-none">
+            <BrowserPanel url="https://localhost:3000/" page={developer ? DEV_PAGE : PAGE} className="mr-1 mb-1">
               {/* Where the hero orb sits in the page: the screenshot is taken
                   without it, so the flying orb stands in. Laid out on the
                   image's own box (it fills the page area by width, top first). */}

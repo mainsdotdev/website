@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f3ec">
+<title>Plant Water</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #263b30;
+    --muted: #54635a;
+    --line: #d9e0d5;
+    --pot: #c9a48a;
+    --pot-dark: #a87558;
+    --water: #476e80;
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f2f3ec; color: var(--ink); }
+  main { max-width: 680px; margin: auto; padding: clamp(24px, 6vw, 60px) clamp(16px, 4vw, 28px) 36px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  h1, h2, h3 { margin: 0; font: 400 1.5rem/1.15 Georgia, serif; }
+  h1 { font-size: 2rem; }
+  #today { color: var(--muted); font-size: .875rem; }
+  .overview { padding: 24px; margin-bottom: 18px; background: #e1eadf; border-radius: 18px; }
+  .overview h2 { font-size: clamp(1.5rem, 5vw, 2.15rem); text-wrap: balance; }
+  p { margin: 0; }
+  .overview p { margin-top: 8px; color: #43594c; }
+  .list { display: grid; gap: 12px; }
+  .plant { background: #fdfcf8; border: 1px solid var(--line); border-radius: 16px; overflow: clip; }
+  .plant.thirsty { border-color: #afc5cf; }
+  .row { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 14px; }
+  .drawing { display: grid; place-items: center; min-height: 80px; border-radius: 12px; background: #edf0e6; }
+  .art { width: 64px; height: 74px; display: block; }
+  .status { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+  .thirsty .status { color: #345d6e; font-weight: 650; }
+  .drop { opacity: 0; }
+  .thirsty .drop { opacity: 1; }
+  .actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  button, input { font: inherit; color: inherit; }
+  button { border: 1px solid #bdcabe; border-radius: 9px; background: #fdfcf8; cursor: pointer; min-height: 42px; padding: 7px 12px; font-size: .875rem; }
+  button:hover { background: #e9f0e8; }
+  .thirsty .water { background: #345d6e; border-color: #345d6e; color: white; }
+  .thirsty .water:hover { background: #284c5b; }
+  .schedule { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid #345d6e; outline-offset: 3px; }
+  form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; padding: 14px; border-top: 1px solid var(--line); }
+  form[hidden] { display: none; }
+  label { display: grid; gap: 4px; font-size: .875rem; }
+  input { min-height: 42px; border: 1px solid #bdcabe; border-radius: 8px; background: white; padding: 5px 8px; max-width: 100%; }
+  input[type="number"] { width: 7ch; }
+  footer { margin-top: 18px; color: var(--muted); font-size: .875rem; }
+  @media (max-width: 465px) {
+    .row { grid-template-columns: 64px minmax(0, 1fr); gap: 8px 12px; }
+    .drawing { min-height: 72px; }
+    .art { width: 58px; height: 66px; }
+    .actions { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Plant Water</h1>
+    <time id="today"></time>
+  </header>
+  <section class="overview" aria-live="polite">
+    <h2 id="summary">Today’s watering check</h2>
+    <p id="details"></p>
+  </section>
+  <div class="list" id="list"></div>
+  <footer id="storage">Watering dates and reminders are saved on this device.</footer>
+</main>
+<script>
+const ART = {
+  fern: `
+  <svg viewBox="0 0 84 96" class="art" aria-hidden="true">
+    <g fill="none" stroke="#7f9a78" stroke-width="1.6" stroke-linecap="round">
+      <path d="M42 66 C40 48 30 34 14 26"/>
+      <path d="M42 66 C44 46 54 32 70 24"/>
+      <path d="M42 66 C42 46 42 30 42 14"/>
+      <path d="M42 66 C36 56 24 52 10 52"/>
+      <path d="M42 66 C48 56 60 52 74 52"/>
+    </g>
+    <g fill="#9bb594">
+      ${[[20,30,-40],[26,36,-35],[31,43,-30],[36,51,-25],[64,28,40],[58,34,35],[53,41,30],[48,49,25],
+         [42,20,0],[42,28,0],[42,36,0],[42,44,0],[16,52,-80],[24,53,-75],[32,56,-70],[68,52,80],[60,53,75],[52,56,70]]
+        .map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="2.2" transform="rotate(${r+90} ${x} ${y})"/>`).join('')}
+    </g>
+    <path d="M26 66 h32 l-4 24 h-24 z" fill="var(--pot)"/>
+    <rect x="24" y="63" width="36" height="6" rx="2" fill="var(--pot-dark)"/>
+    <path class="drop" d="M72 6 c3 4 4 6 4 8 a4 4 0 0 1 -8 0 c0 -2 1 -4 4 -8z" fill="var(--water)"/>
+  </svg>`,
+  fig: `
+  <svg viewBox="0 0 84 96" class="art" aria-hidden="true">
+    <path d="M42 66 V22" stroke="#8a7560" stroke-width="2" stroke-linecap="round"/>
+    <g stroke="#6d8468" stroke-width="1" stroke-linecap="round">
+      <path d="M42 54 C34 54 22 50 18 40 C26 36 38 42 42 54z" fill="#89a283"/>
+      <path d="M42 46 C50 46 62 40 66 30 C56 28 46 36 42 46z" fill="#7f9a78"/>
+      <path d="M42 36 C36 34 26 26 26 16 C34 16 42 26 42 36z" fill="#93ac8d"/>
+      <path d="M42 28 C46 24 52 14 50 6 C42 8 40 18 42 28z" fill="#89a283"/>
+      <path d="M42 60 C50 62 60 60 66 52 C58 48 48 52 42 60z" fill="#93ac8d"/>
+    </g>
+    <path d="M26 66 h32 l-4 24 h-24 z" fill="var(--pot)"/>
+    <rect x="24" y="63" width="36" height="6" rx="2" fill="var(--pot-dark)"/>
+    <path class="drop" d="M72 6 c3 4 4 6 4 8 a4 4 0 0 1 -8 0 c0 -2 1 -4 4 -8z" fill="var(--water)"/>
+  </svg>`,
+  cactus: `
+  <svg viewBox="0 0 84 96" class="art" aria-hidden="true">
+    <g fill="#9bb594" stroke="#7f9a78" stroke-width="1.2">
+      <path d="M34 66 V30 a8 8 0 0 1 16 0 V66 z"/>
+      <path d="M34 52 H26 a5 5 0 0 1 -5 -5 V38 a4 4 0 0 1 8 0 V44 H34" />
+      <path d="M50 46 H56 a4 4 0 0 0 4 -4 V34 a4 4 0 0 0 -8 0 V40 H50" />
+    </g>
+    <g stroke="#7f9a78" stroke-width="1" fill="none" opacity=".6">
+      <path d="M42 26 V64"/>
+    </g>
+    <g stroke="#6d8468" stroke-width=".9" stroke-linecap="round">
+      <path d="M37 32 l-3 -1"/><path d="M47 38 l3 -1"/><path d="M37 46 l-3 -1"/><path d="M47 56 l3 -1"/>
+      <path d="M24 40 l-3 -1"/><path d="M57 36 l3 -1"/>
+    </g>
+    <circle cx="42" cy="21" r="3" fill="#e8b4a8"/>
+    <path d="M26 66 h32 l-4 24 h-24 z" fill="var(--pot)"/>
+    <rect x="24" y="63" width="36" height="6" rx="2" fill="var(--pot-dark)"/>
+    <path class="drop" d="M72 6 c3 4 4 6 4 8 a4 4 0 0 1 -8 0 c0 -2 1 -4 4 -8z" fill="var(--water)"/>
+  </svg>`
+};
+
+const plants = [
+  { id: 'fern', name: 'Fern', interval: 3 },
+  { id: 'fig', name: 'Fig', interval: 7 },
+  { id: 'cactus', name: 'Cactus', interval: 21 }
+];
+
+const key = 'plant-water-v1';
+const millisecondsPerDay = 86400000;
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+const dateFormatter = new Intl.DateTimeFormat(undefined, {
+  weekday: 'long', month: 'long', day: 'numeric'
+});
+const list = document.getElementById('list');
+const storage = document.getElementById('storage');
+
+function localDate(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function dayNumber(date) {
+  return Date.parse(date + 'T00:00:00Z') / millisecondsPerDay;
+}
+
+function validDate(date) {
+  if (typeof date !== 'string' || !datePattern.test(date)) return false;
+  const day = dayNumber(date);
+  return Number.isFinite(day) && new Date(day * millisecondsPerDay).toISOString().slice(0, 10) === date;
+}
+
+function load() {
+  let previous;
+  try {
+    previous = JSON.parse(localStorage.getItem(key));
+  } catch {
+    previous = null;
+  }
+
+  return Object.fromEntries(plants.map(({ id, interval }) => {
+    const entry = previous?.[id];
+    return [id, {
+      last: validDate(entry?.last) && entry.last <= localDate() ? entry.last : '',
+      every: Number.isInteger(entry?.every) && entry.every >= 1 && entry.every <= 90
+        ? entry.every
+        : interval
+    }];
+  }));
+}
+
+const state = load();
+
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+  } catch {
+    storage.textContent = 'Saving is unavailable. Updates will last while this window is open.';
+  }
+}
+
+function statusFor(entry, today) {
+  if (!entry.last) return { label: 'No watering date yet', due: false };
+  const remaining = dayNumber(entry.last) + entry.every - dayNumber(today);
+  if (entry.last === today) return { label: 'Watered today', due: false };
+  if (remaining < 0) {
+    const overdue = -remaining;
+    return { label: `${overdue} ${overdue === 1 ? 'day' : 'days'} overdue`, due: true };
+  }
+  if (remaining === 0) return { label: 'Due today', due: true };
+  if (remaining === 1) return { label: 'Due tomorrow', due: false };
+  return { label: `Due in ${remaining} days`, due: false };
+}
+
+let renderedDay;
+let openSchedule;
+
+function render(focusId) {
+  const now = new Date();
+  const today = localDate(now);
+  renderedDay = today;
+  const date = document.getElementById('today');
+  date.dateTime = today;
+  date.textContent = dateFormatter.format(now);
+  const due = [];
+  let unscheduled = 0;
+
+  list.replaceChildren();
+  for (const { id, name } of plants) {
+    const entry = state[id];
+    const status = statusFor(entry, today);
+    if (status.due) due.push(name);
+    if (!entry.last) unscheduled += 1;
+
+    const section = document.createElement('section');
+    section.className = status.due ? 'plant thirsty' : 'plant';
+    section.setAttribute('aria-labelledby', id + '-name');
+    section.innerHTML = `
+      <div class="row">
+        <div class="drawing">${ART[id]}</div>
+        <div>
+          <h3 id="${id}-name">${name}</h3>
+          <p class="status" tabindex="-1" id="${id}-status">${status.label}</p>
+        </div>
+        <div class="actions">
+          ${entry.last === today ? '' : `<button type="button" class="water" aria-label="Log watering for ${name}">Log watering</button>`}
+          <button id="${id}-schedule" type="button" class="schedule" aria-label="${name} schedule"
+            aria-expanded="${openSchedule === id}" aria-controls="${id}-form">Schedule</button>
+        </div>
+      </div>
+      <form id="${id}-form" ${openSchedule === id ? '' : 'hidden'}>
+        <label>Last watered <input type="date" name="last" value="${entry.last}" max="${today}"></label>
+        <label>Days between checks <input type="number" name="interval" value="${entry.every}" min="1" max="90" required></label>
+        <button type="submit">Save</button>
+      </form>`;
+
+    const schedule = section.querySelector('.schedule');
+    const form = section.querySelector('form');
+    schedule.addEventListener('click', () => {
+      openSchedule = openSchedule === id ? undefined : id;
+      render(openSchedule ? null : id + '-schedule');
+      if (openSchedule) document.getElementById(id + '-form').elements.last.focus();
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      entry.last = form.elements.last.value;
+      entry.every = form.elements.interval.valueAsNumber;
+      openSchedule = undefined;
+      save();
+      render(id + '-schedule');
+    });
+    section.querySelector('.water')?.addEventListener('click', () => {
+      entry.last = localDate();
+      if (openSchedule === id) openSchedule = undefined;
+      save();
+      render(id + '-status');
+    });
+    list.append(section);
+  }
+
+  const summary = document.getElementById('summary');
+  const details = document.getElementById('details');
+  if (due.length) {
+    summary.textContent = new Intl.ListFormat(undefined, { type: 'conjunction' }).format(due) + ' due for water';
+  } else {
+    summary.textContent = unscheduled === plants.length ? 'Today’s watering check' : 'No watering reminders due';
+  }
+  details.textContent = unscheduled
+    ? 'Add a last-watered date under Schedule or log your next watering.'
+    : 'Check the soil before watering. Each schedule is adjustable.';
+  if (focusId) document.getElementById(focusId)?.focus();
+}
+
+function refreshDate() {
+  if (localDate() !== renderedDay) render();
+}
+
+render();
+setInterval(refreshDate, 15000);
+window.addEventListener('focus', refreshDate);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshDate();
+});
+</script>
+</body>
+</html>

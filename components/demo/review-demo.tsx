@@ -235,7 +235,7 @@ export function ReviewDemo({ className }: { className?: string }) {
         aria-label="Mains reviewing uncommitted changes as one diff, with a comment left on a removed line and a chat asking about it"
         className="relative h-full w-full overflow-hidden bg-primary-950 text-left text-primary-200 select-none glass-outline"
       >
-        <div className="relative flex h-full flex-col bg-(--demo-chrome-translucent) backdrop-blur-2xl">
+        <div className="relative flex h-full flex-col bg-(--demo-chrome)">
           <TitleBar />
           <div className="flex min-h-0 flex-1">
             <NavigationRail voiceSlot={<OrbFlightSlot stop="case-review" className="mb-1 size-5" />} />

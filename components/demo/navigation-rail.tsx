@@ -9,6 +9,7 @@ import {
   Cursor,
   Ellipsis,
   Figma,
+  Gemini,
   Globe,
   Home,
   Linear,
@@ -63,6 +64,7 @@ const SPACES: RailItem[] = [
   { label: "Copilot", icon: Copilot },
   { label: "Cursor", icon: Cursor },
   { label: "OpenCode", icon: OpenCode },
+  { label: "Gemini", icon: Gemini },
 ];
 
 function RailButton({

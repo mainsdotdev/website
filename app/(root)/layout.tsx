@@ -70,7 +70,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark" className="overflow-x-hidden">
+    <html lang="en" data-theme="dark" className="glass-effects-off overflow-x-hidden">
       <head>
         <meta name="theme-color" content="#0c0c0c" />
       </head>
