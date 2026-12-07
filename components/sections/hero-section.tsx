@@ -1,12 +1,10 @@
-"use client";
-
-import { motion } from "framer-motion";
+import { div as MotionDiv } from "framer-motion/client";
+import type { ReactNode } from "react";
 import HeaderSpacer from "@/components/header-spacer";
 import { ScrambleText } from "@/components/scramble-text";
-import { usePlatformDetection } from "@/hooks/usePlatformDetection";
 import { FADE_IN_BLUR_DELAY, FADE_IN_BLUR_UP_DELAY } from "@/lib/animations";
 import { cn } from "@/lib/utils";
-import { HeroActions } from "./hero-actions";
+import { PlatformHeroActions } from "./hero-actions";
 
 export { HeroActionLink, HeroActionRow, HeroActions } from "./hero-actions";
 
@@ -37,7 +35,7 @@ export function HeroHeadline({
   id?: string;
 }) {
   return (
-    <motion.div
+    <MotionDiv
       {...FADE_IN_BLUR_DELAY(0.2)}
       className="relative z-10 w-full max-w-2xl text-center"
     >
@@ -50,7 +48,7 @@ export function HeroHeadline({
       <p className="mt-3 text-lg leading-snug text-primary-400 sm:text-xl md:text-xl">
         {tagline}
       </p>
-    </motion.div>
+    </MotionDiv>
   );
 }
 
@@ -85,18 +83,18 @@ export function HeroWindow({
   aside,
   className,
 }: {
-  appWindow?: React.ReactNode;
-  /**
-   * Positioned against the window from outside its clipped frame, so it can
-   * overlap the window's edge — the developer page's phone.
-   */
-  aside?: React.ReactNode;
+  appWindow?: ReactNode;
+  /** Optional overlay outside the clipped frame, such as the phone preview. */
+  aside?: ReactNode;
   className?: string;
 }) {
   return (
-    <motion.div
+    <MotionDiv
       {...FADE_IN_BLUR_UP_DELAY(0.75)}
-      className={cn("pointer-events-auto relative z-20 mx-auto w-full max-w-6xl", className)}
+      className={cn(
+        "pointer-events-auto relative z-20 mx-auto w-full max-w-6xl",
+        className
+      )}
     >
       {/* The voice orb docks in this window once it is centred on screen. */}
       <div
@@ -106,7 +104,7 @@ export function HeroWindow({
         {appWindow}
       </div>
       {aside}
-    </motion.div>
+    </MotionDiv>
   );
 }
 
@@ -116,21 +114,12 @@ export function HeroSection({
   words,
   tagline,
 }: {
-  /**
-   * The desktop-window mockup, rendered on the server and handed down as a
-   * node — importing it here would drag its markdown renderer into this
-   * client component's bundle.
-   */
-  appWindow?: React.ReactNode;
-  /** Server-rendered images from recent releases, arranged around the demo. */
-  releaseCanvas?: React.ReactNode;
-  /** What "Mains for …" cycles through; the home page's words when unset. */
+  appWindow?: ReactNode;
+  /** Images from recent releases, arranged around the demo. */
+  releaseCanvas?: ReactNode;
   words?: readonly string[];
-  /** The line under the headline; the home page's when unset. */
   tagline?: string;
 }) {
-  const { platform } = usePlatformDetection();
-
   return (
     <div className="relative">
       {/* From the very top of the page, behind the fixed header, down through
@@ -147,7 +136,7 @@ export function HeroSection({
         <section className="relative mx-auto mt-16 max-w-420 px-5 pt-8 pb-20 sm:px-8 lg:pt-64 2xl:pt-72">
           <div className="pointer-events-none relative z-20 flex flex-col items-center text-center">
             <HeroHeadline words={words} tagline={tagline} />
-            <HeroActions platform={platform} />
+            <PlatformHeroActions />
 
             <HeroWindow appWindow={appWindow} className="mt-14" />
           </div>

@@ -3,8 +3,8 @@
 import HeaderSpacer from "@/components/header-spacer";
 import { BlueprintRule } from "@/components/blueprint";
 import { HeroAnnouncement } from "@/components/hero-announcement";
-import { HeroActions, HeroHeadline, HeroWindow } from "@/components/sections/hero-section";
-import { usePlatformDetection } from "@/hooks/usePlatformDetection";
+import { PlatformHeroActions } from "@/components/sections/hero-actions";
+import { HeroHeadline, HeroWindow } from "@/components/sections/hero-section";
 
 /** What a developer hands Mains: the work of a repository, not everyday asks. */
 const DEV_SCRAMBLE_WORDS = [
@@ -33,15 +33,13 @@ export function DevHeroSection({
   appWindow: React.ReactNode;
   appWindowAside?: React.ReactNode;
 }) {
-  const { platform } = usePlatformDetection();
-
   return (
     <>
       <HeaderSpacer />
       <section className="flex flex-col items-center px-5 pt-20 pb-20 text-center sm:px-8 lg:pt-28 lg:pb-24">
         <HeroAnnouncement className="mb-8 max-w-full sm:mb-10" />
         <HeroHeadline words={DEV_SCRAMBLE_WORDS} />
-        <HeroActions platform={platform} />
+        <PlatformHeroActions />
       </section>
 
       <BlueprintRule />

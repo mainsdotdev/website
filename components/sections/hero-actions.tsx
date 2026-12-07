@@ -6,7 +6,7 @@ import { AppStoreButton } from "@/components/app-store-button";
 import { Apple, Github, Windows } from "@/components/icons";
 import { MacDownloadButton } from "@/components/mac-download-button";
 import { ShortcutPillButton } from "@/components/shortcut-pill-button";
-import type { Platform } from "@/hooks/usePlatformDetection";
+import { usePlatformDetection, type Platform } from "@/hooks/usePlatformDetection";
 import { FADE_IN_BLUR_DELAY } from "@/lib/animations";
 import { MAINS_APP_STORE_URL, MAINS_GITHUB_REPO_URL, MAINS_TESTFLIGHT_URL } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -115,6 +115,11 @@ export function HeroActionLink({
   ...props
 }: React.ComponentProps<typeof ShortcutPillButton>) {
   return <ShortcutPillButton {...props} className={cn(PILL_CLASS_NAME, className)} />;
+}
+
+export function PlatformHeroActions() {
+  const { platform } = usePlatformDetection();
+  return <HeroActions platform={platform} />;
 }
 
 export function HeroActions({ platform }: { platform?: Platform }) {
