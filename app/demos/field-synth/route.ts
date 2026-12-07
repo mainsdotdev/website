@@ -4,7 +4,10 @@ import { join } from "node:path";
 export const dynamic = "force-static";
 
 export async function GET() {
-  const synth = await readFile(join(process.cwd(), "field-synth.html"), "utf8");
+  const synth = await readFile(
+    join(process.cwd(), "app", "demos", "field-synth", "field-synth.html"),
+    "utf8"
+  );
   const document = `<!doctype html>
 <html lang="en">
   <head>
