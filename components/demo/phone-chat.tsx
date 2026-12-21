@@ -69,7 +69,7 @@ function Composer() {
       <div className="mt-4 flex items-center gap-3 text-[16px] text-[#a1a1a6]">
         <Plus className="size-5" />
         <span>
-          <span className="font-semibold">GPT 6.1 Sol</span>{" "}
+          <span className="font-semibold">GPT 6.3 Astra</span>{" "}
           <span className="text-[#8e8e93]">Max</span>
         </span>
         <span className="font-semibold">Write</span>

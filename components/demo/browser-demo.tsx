@@ -1,6 +1,7 @@
-import { BrowserPanel, BrowserTabStrip, type BrowserPage } from "@/components/demo/browser-panel";
+import Image from "next/image";
+import { BrowserPanel, type BrowserPage } from "@/components/demo/browser-panel";
+import { CLAUDE_ICON, CODEX_ICON, DevChrome, WindowTitle, sidebarProjects } from "@/components/demo/dev-window-chrome";
 import { FloatingChat, FloatingChatComposer } from "@/components/demo/floating-chat";
-import { ProjectSidebar, SIDEBAR_WIDTH } from "@/components/demo/project-sidebar";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { OrbFlightSlot } from "@/components/orb-flight";
 import {
@@ -10,7 +11,6 @@ import {
   MinimizeView,
   React as ReactFileIcon,
   Read,
-  SidebarClose,
   Web,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 /**
  * The Mains window with its built-in browser expanded over the workspace,
  * previewing a site while a floating chat works on it — the browser use case,
- * drawn instead of filmed. Same chrome and rail as the hero's window.
+ * drawn instead of filmed. Same 1.2 chrome as the hero's window.
  */
 
 /** The hero orb in the 1440 × 886 capture: left, top and width, as shares of the page. */
@@ -44,33 +44,30 @@ const DEV_PAGE: BrowserPage = {
   height: 985,
 };
 
-function TitleBar() {
-  return (
-    <div className="flex shrink-0 items-center">
-      <div className={cn("flex shrink-0 items-center gap-3 px-3 py-2.5", SIDEBAR_WIDTH)}>
-        <div className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-          <span className="size-2.5 rounded-full bg-[#febc2e]" />
-          <span className="size-2.5 rounded-full bg-[#28c840]" />
-        </div>
-        <SidebarClose className="size-3.5 text-primary-200" />
-      </div>
+const PROJECTS = sidebarProjects("website", [
+  { title: "Optimize Homepage Media", icon: CODEX_ICON, running: true, active: true },
+  { title: "Fix header blur on Safari", icon: CLAUDE_ICON, age: "3h" },
+  { title: "Changelog for 1.2", icon: CODEX_ICON, age: "1d" },
+]);
 
-      <div className="flex min-w-0 flex-1 items-center gap-2 pr-3">
-        <BrowserTabStrip title="Mains — Open-Source Agent Workspace" favicon="/icons/favicon-96x96.png" />
+/**
+ * The expanded browser's tab, as the window's title, and its controls:
+ * restore the panel and the browser toggle (on).
+ */
+const TITLE = (
+  <WindowTitle
+    icon={<Image src="/icons/favicon-96x96.png" alt="" width={14} height={14} className="size-3 shrink-0 rounded-[3px]" />}
+  >
+    Mains — Open-Source Agent Workspace
+  </WindowTitle>
+);
 
-        {/* The expanded browser's controls: restore the panel, the browser
-            toggle (on), and the right panel. */}
-        <div className="ml-auto flex items-center gap-3 text-primary-500">
-          <MinimizeView className="size-3.5" />
-          <Web className="size-3.5 text-primary-100" filled />
-          <SidebarClose className="size-3.5 rotate-180" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
+const ACTIONS = (
+  <>
+    <MinimizeView className="size-3.5" />
+    <Web className="size-3.5 text-primary-100" filled />
+  </>
+);
 
 /** A collapsed tool call: the verb, its object, and a chevron. */
 function ToolRow({
@@ -180,12 +177,8 @@ export function BrowserDemo({
         aria-label="Mains with its built-in browser expanded on mains.dev, and a chat optimizing the page's media floating over it"
         className="relative h-full w-full overflow-hidden bg-primary-950 text-left text-primary-200 select-none glass-outline"
       >
-        <div className="relative flex h-full flex-col bg-(--demo-chrome)">
-          <TitleBar />
-          <div className="flex min-h-0 flex-1">
-            <ProjectSidebar />
-
-            <BrowserPanel url="https://localhost:3000/" page={developer ? DEV_PAGE : PAGE} className="mr-1 mb-1">
+        <DevChrome projects={PROJECTS} title={TITLE} actions={ACTIONS}>
+            <BrowserPanel url="https://localhost:3000/" page={developer ? DEV_PAGE : PAGE} className="mr-1 mb-1 rounded-2xl">
               {/* Where the hero orb sits in the page: the screenshot is taken
                   without it, so the flying orb stands in. Laid out on the
                   image's own box (it fills the page area by width, top first). */}
@@ -200,8 +193,7 @@ export function BrowserDemo({
                 <Transcript />
               </FloatingChat>
             </BrowserPanel>
-          </div>
-        </div>
+        </DevChrome>
       </div>
     </ScaleToFit>
   );

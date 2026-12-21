@@ -1,7 +1,7 @@
 import { CodeLine } from "@/components/demo/code-line";
 import { DiffStat } from "@/components/demo/diff-stat";
 import { FloatingChat, FloatingChatComposer } from "@/components/demo/floating-chat";
-import { NavigationRail } from "@/components/demo/navigation-rail";
+import { CODEX_ICON, DevChrome, WindowTitle } from "@/components/demo/dev-window-chrome";
 import { OrbFlightSlot } from "@/components/orb-flight";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import {
@@ -16,7 +16,6 @@ import {
   Refresh,
   Review,
   Search,
-  SidebarClose,
   Trash,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
@@ -24,7 +23,8 @@ import { cn } from "@/lib/utils";
 /**
  * Mains' Review: every uncommitted change as one scrolling diff, a comment
  * left on a line, and a chat asking about it — the review use case, drawn
- * instead of filmed. Same chrome and rail as the hero's window.
+ * instead of filmed. Same 1.2 chrome as the hero's window, its sidebar
+ * collapsed so the diff has the room.
  */
 
 type Row =
@@ -171,22 +171,19 @@ function DiffLayoutIcon() {
   );
 }
 
-function TitleBar() {
+/**
+ * Review's own header, on the content card as the app draws it: the title,
+ * what it covers and how much is reviewed, then search, the diff layout,
+ * refresh and restore.
+ */
+function ReviewHeader() {
   return (
-    <div className="flex shrink-0 items-center gap-3 px-3 py-2.5">
-      <div className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-        <span className="size-2.5 rounded-full bg-[#febc2e]" />
-        <span className="size-2.5 rounded-full bg-[#28c840]" />
-      </div>
-      <SidebarClose className="size-3.5 text-primary-200" />
-
-      <div className="ml-3 flex min-w-0 flex-1 items-center gap-1.5 text-primary-400">
-        <Review className="size-3.5" />
-        <span className="text-[11px] font-medium">Review</span>
-        <span className="truncate text-[10px]">Uncommitted changes · 51 files</span>
-      </div>
-
+    <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-primary-800/60 px-3">
+      <Review className="size-3.5 text-primary-500" />
+      <span className="text-[11px] font-medium text-primary-500">Review</span>
+      <span className="ml-1 min-w-0 flex-1 truncate text-[10px] text-primary-500">
+        Uncommitted changes · 51 files · 3 reviewed
+      </span>
       <div className="flex items-center gap-3 text-primary-400">
         <Search className="size-3.5" />
         <DiffLayoutIcon />
@@ -235,28 +232,27 @@ export function ReviewDemo({ className }: { className?: string }) {
         aria-label="Mains reviewing uncommitted changes as one diff, with a comment left on a removed line and a chat asking about it"
         className="relative h-full w-full overflow-hidden bg-primary-950 text-left text-primary-200 select-none glass-outline"
       >
-        <div className="relative flex h-full flex-col bg-(--demo-chrome)">
-          <TitleBar />
-          <div className="flex min-h-0 flex-1">
-            <NavigationRail voiceSlot={<OrbFlightSlot stop="case-review" className="mb-1 size-5" />} />
-
-            <div className="relative mr-1 mb-1 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-(--demo-content)">
-              <div className="min-h-0 flex-1 overflow-y-auto pb-24 noscrollbar">
-                <FileHeader path="components/demo/app-window.tsx" status="M" additions={49} deletions={152} open />
-                <DiffRows rows={APP_WINDOW_DIFF} />
-                <FileHeader path="components/demo/browser-demo.tsx" status="A" additions={248} deletions={0} open={false} />
-              </div>
-
-              <FloatingChat
-                title="Question About Removed Icon"
-                titleAccessory={<ChevronDown className="size-2.5 shrink-0 text-primary-400" fill="currentColor" />}
-                composer={<FloatingChatComposer />}
-              >
-                <Transcript />
-              </FloatingChat>
+        <DevChrome
+          title={<WindowTitle icon={CODEX_ICON}>Question About Removed Icon</WindowTitle>}
+          voiceSlot={<OrbFlightSlot stop="case-review" className="mb-2 size-5" />}
+        >
+          <div className="relative mr-1 mb-1 flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-(--demo-content)">
+            <ReviewHeader />
+            <div className="min-h-0 flex-1 overflow-y-auto pb-24 noscrollbar">
+              <FileHeader path="components/demo/app-window.tsx" status="M" additions={49} deletions={152} open />
+              <DiffRows rows={APP_WINDOW_DIFF} />
+              <FileHeader path="components/demo/browser-demo.tsx" status="A" additions={248} deletions={0} open={false} />
             </div>
+
+            <FloatingChat
+              title="Question About Removed Icon"
+              titleAccessory={<ChevronDown className="size-2.5 shrink-0 text-primary-400" fill="currentColor" />}
+              composer={<FloatingChatComposer />}
+            >
+              <Transcript />
+            </FloatingChat>
           </div>
-        </div>
+        </DevChrome>
       </div>
     </ScaleToFit>
   );

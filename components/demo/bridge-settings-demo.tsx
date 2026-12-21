@@ -1,26 +1,28 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { NavigationRail, type IconComponent } from "@/components/demo/navigation-rail";
+import { ChromeTitleBar, SIDEBAR_WIDTH } from "@/components/demo/dev-window-chrome";
+import { GlassNavigationRail, type IconComponent } from "@/components/demo/navigation-rail";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import {
   Archive,
   Bell,
-  Bridge,
   Chart,
   ClaudeMark,
   Codex,
-  Connect,
-  Copilot,
+  Antigravity,
   OpenCode,
   Cursor,
   DeviceDesktop,
   DeviceLaptop,
   FolderGit,
+  Globe,
   Keyboard,
   ProjectFolder,
+  Playbooks,
+  Relay,
+  Search,
   Settings,
-  SidebarClose,
   Sun,
   View,
 } from "@/components/icons";
@@ -34,26 +36,40 @@ import { cn } from "@/lib/utils";
 
 type NavItem = { label: string; icon: IconComponent; active?: boolean };
 
-// `SETTINGS_MAIN_NAV_ITEMS` and `SETTINGS_PROVIDER_NAV_ITEMS` on macOS.
-const MAIN_NAV: NavItem[] = [
-  { label: "General", icon: Settings },
-  { label: "Appearance", icon: Sun },
-  { label: "Notifications", icon: Bell },
-  { label: "Git", icon: FolderGit },
-  { label: "Lens", icon: View },
-  { label: "Keyboard Shortcuts", icon: Keyboard },
-  { label: "Connections", icon: Connect },
-  { label: "Bridge", icon: Bridge, active: true },
-  { label: "Dashboard", icon: Chart },
-  { label: "Archive", icon: Archive },
-];
-
-const PROVIDER_NAV: NavItem[] = [
-  { label: "Claude", icon: ClaudeMark },
-  { label: "Codex", icon: Codex },
-  { label: "Copilot", icon: Copilot },
-  { label: "Cursor", icon: Cursor },
-  { label: "OpenCode", icon: OpenCode },
+// `SETTINGS_NAV_GROUPS` on macOS, in the app's order. Bridge is no longer a
+// Settings section: it is its own destination on the rail.
+const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
+  {
+    label: "App",
+    items: [
+      { label: "General", icon: Settings },
+      { label: "Appearance", icon: Sun },
+      { label: "Connect", icon: Relay },
+      { label: "Notifications", icon: Bell },
+      { label: "Keyboard Shortcuts", icon: Keyboard },
+    ],
+  },
+  {
+    label: "Features",
+    items: [
+      { label: "Playbooks", icon: Playbooks },
+      { label: "Atlas", icon: Globe },
+      { label: "Git", icon: FolderGit },
+      { label: "Lens", icon: View },
+      { label: "Dashboard", icon: Chart },
+      { label: "Archive", icon: Archive },
+    ],
+  },
+  {
+    label: "Providers",
+    items: [
+      { label: "Claude", icon: ClaudeMark },
+      { label: "Codex", icon: Codex },
+      { label: "Cursor", icon: Cursor },
+      { label: "OpenCode", icon: OpenCode },
+      { label: "Antigravity", icon: Antigravity },
+    ],
+  },
 ];
 
 const DEVICES = [
@@ -89,22 +105,38 @@ function NavButton({ item: { label, icon: Icon, active } }: { item: NavItem }) {
   );
 }
 
-/** The app's `SettingsView`, which replaces the sidebar while settings are open. */
+function NavGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="py-1.5 first:pt-0">
+      <p className="mb-1 px-1.5 text-[9px] font-semibold text-primary-400">{label}</p>
+      <div className="flex flex-col gap-px">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * The app's `SettingsView`, which replaces the sidebar while settings are
+ * open: the heading, Search settings, then the App, Features and Providers
+ * groups and this device's projects.
+ */
 function SettingsSidebar({ projects }: { projects: string[] }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col pr-2 pb-2 pl-1">
-      <p className="px-1.5 pb-2 text-xs font-medium tracking-tight text-primary-100">Settings</p>
-      <nav aria-label="Settings" className="flex flex-col gap-px">
-        {MAIN_NAV.map((item) => <NavButton key={item.label} item={item} />)}
+      <p className="flex h-7 items-center px-1.5 text-[11px] font-medium tracking-wide text-primary-50">Settings</p>
+      <div className="mt-1 mb-2.5 flex h-6 items-center gap-1.5 rounded-lg bg-primary-50/4 px-2 text-[9px] text-primary-500 glass-outline">
+        <Search className="size-2.5" />
+        Search settings
+      </div>
+      <nav aria-label="Settings" className="flex min-h-0 flex-col overflow-hidden">
+        {NAV_GROUPS.map(({ label, items }) => (
+          <NavGroup key={label} label={label}>
+            {items.map((item) => <NavButton key={item.label} item={item} />)}
+          </NavGroup>
+        ))}
+        <NavGroup label="Projects">
+          {projects.map((name) => <NavButton key={name} item={{ label: name, icon: ProjectFolder }} />)}
+        </NavGroup>
       </nav>
-      <p className="mt-2 mb-1 px-1.5 text-[9px] text-primary-100">Providers</p>
-      <div className="flex flex-col gap-px">
-        {PROVIDER_NAV.map((item) => <NavButton key={item.label} item={item} />)}
-      </div>
-      <p className="mt-2 mb-1 px-1.5 text-[9px] text-primary-100">Projects</p>
-      <div className="flex flex-col gap-px">
-        {projects.map((name) => <NavButton key={name} item={{ label: name, icon: ProjectFolder }} />)}
-      </div>
     </div>
   );
 }
@@ -293,22 +325,15 @@ export function BridgeSettingsDemo() {
           className="absolute inset-0 overflow-hidden text-left text-primary-200 select-none glass-outline"
         >
           <div className="relative flex h-full flex-col bg-(--demo-chrome)">
-            <div className="flex w-52 shrink-0 items-center gap-3 px-3 py-2.5">
-              <div className="flex items-center gap-1.5">
-                <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-                <span className="size-2.5 rounded-full bg-[#febc2e]" />
-                <span className="size-2.5 rounded-full bg-[#28c840]" />
-              </div>
-              <SidebarClose className="size-3.5 text-primary-200" />
-            </div>
+            <ChromeTitleBar sidebar showNew={false} />
 
             <div className="flex min-h-0 flex-1">
-              <aside className="flex w-52 shrink-0">
-                <NavigationRail activeLabel="Settings" />
+              <aside className={cn("flex shrink-0", SIDEBAR_WIDTH)}>
+                <GlassNavigationRail activeLabel="Bridge" />
                 <SettingsSidebar projects={projects.map((project) => project.name)} />
               </aside>
 
-              <div className="mr-1 mb-1 flex min-w-0 flex-1 overflow-hidden rounded-xl bg-(--demo-content)">
+              <div className="mr-1 mb-1 flex min-w-0 flex-1 overflow-hidden rounded-2xl bg-(--demo-content)">
                 <BridgeSettingsPage projects={projects} onToggle={toggle} />
               </div>
             </div>

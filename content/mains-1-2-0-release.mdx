@@ -1,0 +1,48 @@
+---
+title: "Playbooks & Split Panes"
+date: 2026-12-20
+description: "Build reusable workflows with Playbooks, open up to three panes side by side, and switch agents in the same conversation. Search Mains now finds Playbooks, Mates, and Atlas items."
+image: "/changelog/1-2-0/split-chats.webp"
+author: "Mains Team"
+tags: ["changelog", "release", "product"]
+published: true
+version: "1.2.0"
+---
+
+Mains 1.2.0 introduces Playbooks, a canvas for turning recurring work into reusable workflows. On desktop, you can also keep up to three panes side by side, with separate chats, a terminal, or a browser tab in the same window.
+
+### build a Playbook
+
+Open **Playbooks** from the navigation rail and start with a blank canvas or a template. Try **Release notes** to draft notes from a repository, review the draft, and save it to Atlas. An **Approval** card pauses the workflow for your decision, and an **Output** card can save an Atlas page or send an in-app notification.
+
+Connect an **Entry** to a **Mate** or a **Run** to assign work to a Mate or start a new chat with the agent and model you choose. Add prompts, images, and documents as inputs. Use a rule or an agent to choose a branch, or run several steps in parallel and combine their results. Start a Playbook manually, set a recurring schedule, or give an external service a webhook URL to start it. Run history shows which steps ran and what they returned.
+
+Each canvas holds up to 64 cards. Add sticky notes or sketches, group related items, and use **Arrange steps** to lay out connected cards. Use **New** to open another Playbook or a browser tab beside the canvas. You can copy steps between open Playbooks and undo edits in each one.
+
+### work in side-by-side panes
+
+In Code, open **New** to start another chat in the current workspace, reopen an existing chat beside yours, or add a terminal. Keep Claude Code, Codex, and Antigravity chats in view at once, or put a terminal and file editor next to the chat you're working in. Each chat has its own draft and model settings.
+
+<Figure src="/changelog/1-2-0/split-chats.webp" alt="Claude Code, Codex, and Antigravity chats open side by side in a Mains Code workspace" width="2400" height="1332" sizes="(max-width: 50rem) 100vw, 800px" />
+
+Drag a pane by its header grip to reorder it, or drag a divider to resize it. Minimize a pane to make room and bring it back from the tab group at the top of the window.
+
+### switch agents in the same chat
+
+Open the model picker in an idle conversation and choose another available agent. Your transcript, draft, and workspace stay in the same chat. When you send the next message, the new agent gets a summary of the work so far. Code supports compatible agents, and Work and Chat support handoffs between Claude Code and Codex.
+
+### find more with Search Mains
+
+Press **⌥⌘K** on Mac to open **Search Mains**. Find chats, Atlas items, Mates, Playbooks, and commands. Use **Actions → Add to Favorites** for items you revisit, or **Add to Current Chat** to bring an Atlas item into the focused chat's draft.
+
+### on iPhone
+
+Browse Code chats by project in the sidebar and switch providers from the composer in supported chats. Work and Chat conversations can move between projects from their options menu. Open a Mate's routines to edit the start date, time zone, and repeat schedule.
+
+### smaller changes
+
+- **Pulse** adds calendar repeats and support for Antigravity in Code.
+- **Claude Code** adds **Fork from here** on eligible replies. In Codex, use **Compact** from the context usage meter when you want to free up space in a long chat.
+- **New setup** walks you through choosing agents, and Mains can import your GitHub name and avatar from the GitHub CLI.
+- **Performance** improvements speed up desktop startup and history loading. Desktop, iPhone, and web now sync only changed transcript rows during live updates.
+- **GitHub Copilot** conversations now open as read-only history.

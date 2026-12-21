@@ -15,7 +15,7 @@ export function WorkAccordion({ label, children }: { label: string; children: Re
 
   return (
     <div className="flex flex-col">
-      <div className="border-b border-primary-50/10 pb-1">
+      <div className="pb-1">
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}

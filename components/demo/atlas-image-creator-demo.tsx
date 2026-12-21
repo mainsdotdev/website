@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ArrowUp, Bolt, ChevronDown, Codex, Gallery, Plus, SidebarClose, Web } from "@/components/icons";
+import { ArrowUp, Bolt, ChevronDown, Codex, Gallery, Plus, Web } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { ATLAS_IMAGE_TEMPLATES } from "./atlas-image-templates";
-import { NavigationRail } from "./navigation-rail";
+import { ChromeTitleBar, WindowTitle } from "./dev-window-chrome";
+import { GlassNavigationRail } from "./navigation-rail";
 import { ScaleToFit } from "./scale-to-fit";
 
 /** Atlas image creation, with a prompt composer and replaceable template artwork. */
@@ -19,19 +20,15 @@ export function AtlasImageCreatorDemo() {
   return (
     <ScaleToFit designWidth={960} designHeight={832} className="pointer-events-none lg:pointer-events-auto">
       <div role="group" aria-label="Image creation in Atlas" className="flex h-full flex-col overflow-hidden bg-(--demo-chrome) text-left text-primary-200">
-        <div className="flex h-8 shrink-0 items-center gap-3 px-3">
-          <div aria-hidden className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-            <span className="size-2.5 rounded-full bg-[#febc2e]" />
-            <span className="size-2.5 rounded-full bg-[#28c840]" />
-          </div>
-          <SidebarClose className="size-3.5 text-primary-400" />
-          <Web aria-hidden className="ml-auto size-3.5 text-primary-500" />
-        </div>
+        <ChromeTitleBar
+          sidebar={false}
+          title={<WindowTitle icon={<Gallery className="size-3 shrink-0 text-blue-500" />}>New image</WindowTitle>}
+          actions={<Web aria-hidden className="size-3.5" />}
+        />
 
         <div className="flex min-h-0 flex-1">
-          <NavigationRail activeLabel="Atlas" showPinnedApps={false} />
-          <div className="mr-1 mb-1 min-w-0 flex-1 overflow-y-auto rounded-xl bg-(--demo-content) px-8 pt-10 pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <GlassNavigationRail activeLabel="Atlas" />
+          <div className="mr-1 mb-1 min-w-0 flex-1 overflow-y-auto rounded-2xl bg-(--demo-content) px-8 pt-10 pb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div className="mx-auto max-w-155">
               <h3 className="mb-6 text-center text-2xl tracking-tight text-primary-100">What do you want to create?</h3>
 
@@ -56,7 +53,7 @@ export function AtlasImageCreatorDemo() {
                   </button>
                   <span className="flex items-center gap-1.5 text-[10px]">
                     <Codex className="size-3.5" />
-                    GPT 6.1 Sol <span className="text-primary-400">Extra High</span>
+                    GPT 6.3 Astra <span className="text-primary-400">Extra High</span>
                     <ChevronDown className="size-2.5 text-primary-500" />
                   </span>
                   <Bolt className="size-3.5 text-primary-400" />

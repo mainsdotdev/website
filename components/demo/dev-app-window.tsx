@@ -1,149 +1,104 @@
-import { SidebarModePicker } from "@/components/demo/sidebar-mode-picker";
+import { AtlasPagePane } from "@/components/demo/atlas-page-pane";
+import { BrowserPanel, type BrowserPage } from "@/components/demo/browser-panel";
+import { CompareLayoutsChat } from "@/components/demo/compare-layouts-chat";
 import { DiffStat } from "@/components/demo/diff-stat";
 import { FullAccessChat } from "@/components/demo/full-access-chat";
-import { NavigationRail, type IconComponent } from "@/components/demo/navigation-rail";
-import { ScaleToFit } from "@/components/demo/scale-to-fit";
+import { CLAUDE_ICON, CODEX_ICON, DevChrome, WindowTitle, sidebarProjects } from "@/components/demo/dev-window-chrome";
 import { PrFlowColumn, PrFlowDialog, PrFlowProvider, SessionPanelToggle } from "@/components/demo/pr-flow";
+import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { SessionPanel } from "@/components/demo/session-panel";
-import { WindowTab } from "@/components/demo/window-tab";
-import {
-  Codex,
-  Document,
-  Home,
-  Layers,
-  MainsStroke,
-  Menu,
-  Plus,
-  Project,
-  SidebarClose,
-  TerminalPanel,
-
-  World,
-} from "@/components/icons";
+import { SplitPaneGroup, SplitProvider, SplitStage, SplitTray, type SplitPaneSpec } from "@/components/demo/split-panes";
+import { MainsStroke, Page, TerminalPanel, Web } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /**
- * The developer page's replica of the Mains window: a Codex chat in the Mains
- * repo's `feat/atlas` workspace, its earlier work folded away. Drawn like the
- * hero's `AppWindow`, without that window's tab switching and floating panels.
+ * The developer page's replica of the Mains window, after the app's 1.2
+ * layout: the Mains mark over a floating glass rail, a sidebar of projects
+ * and their chats, and the Code workspace split into side-by-side panes — a
+ * finished Codex chat beside a Claude Code chat that is still working, with
+ * a browser tab and an Atlas page minimized to the title bar. Panes fold in
+ * and out with the app's genie effect, up to three at a time.
+ *
+ * With `sessionPanel`, the window shows the Codex chat alone, with the
+ * session panel open to create a pull request.
  */
 
-/** Rail plus panel. The title bar's window-controls segment matches it. */
-const SIDEBAR_WIDTH = "w-52";
+const MAIN_CHAT = "Confirm Full Access modal";
+const SIDE_CHAT = "Compare Floating Chat layouts";
 
-type Workspace = {
-  branch: string;
-  diff?: { additions: number; deletions: number };
-  active?: boolean;
+const PROJECTS = sidebarProjects("mains", [
+  { title: MAIN_CHAT, icon: CODEX_ICON, age: "6m", active: true },
+  { title: SIDE_CHAT, icon: CLAUDE_ICON, running: true },
+  { title: "Compact from the context meter", icon: CODEX_ICON, age: "2h" },
+  { title: "Playbook webhook retries", icon: CLAUDE_ICON, age: "1d" },
+]);
+
+/** The workspace a chat runs in, pinned to the top right of its surface. */
+function WorkspaceChip() {
+  return (
+    <span className="absolute top-2 right-2 z-10 flex items-center gap-1 rounded-lg bg-(--demo-content) px-1.5 py-1 text-[9px] text-primary-100 glass-outline">
+      <MainsStroke className="size-2.5 text-(--color-accent,var(--color-blue-400))" />
+      <span>
+        mains<span className="text-primary-400">/feat/atlas</span>
+      </span>
+      <DiffStat additions={228} deletions={7} className="font-mono text-[8px]" />
+    </span>
+  );
+}
+
+/** The developer home page, as the browser pane's page. */
+const DEV_PAGE: BrowserPage = {
+  light: "/demos/browser-mains-dev.webp",
+  dark: "/demos/browser-mains-dev.webp",
+  alt: "The mains.dev developer home page open in a Mains browser pane",
+  width: 1600,
+  height: 985,
 };
 
-const PROJECTS: { name: string; icon: IconComponent; tint: string; workspaces: Workspace[] }[] = [
+/** A chat pane's body: the workspace chip over a centered transcript. */
+function ChatBody({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <WorkspaceChip />
+      <div className="mx-auto flex min-h-0 w-full max-w-160 flex-1 flex-col px-7 pt-5">{children}</div>
+    </>
+  );
+}
+
+const SPLIT_PANES: SplitPaneSpec[] = [
   {
-    name: "mains",
-    icon: MainsStroke,
-    // The theme's accent, as in the app; blue where no theme sets one.
-    tint: "text-(--color-accent,var(--color-blue-400))",
-    workspaces: [{ branch: "feat/atlas", diff: { additions: 228, deletions: 7 }, active: true }],
+    id: "codex",
+    title: MAIN_CHAT,
+    icon: CODEX_ICON,
+    weight: 1.35,
+    thumb: "chat",
+    content: <ChatBody><FullAccessChat /></ChatBody>,
   },
   {
-    name: "website",
-    icon: World,
-    tint: "text-orange-500",
-    workspaces: [
-      { branch: "main", diff: { additions: 37, deletions: 122 } },
-      { branch: "pear-qmv0", diff: { additions: 83, deletions: 51 } },
-    ],
+    id: "claude",
+    title: SIDE_CHAT,
+    icon: CLAUDE_ICON,
+    weight: 1,
+    thumb: "chat",
+    content: <ChatBody><CompareLayoutsChat /></ChatBody>,
   },
   {
-    name: "docs",
-    icon: Document,
-    tint: "text-amber-500",
-    workspaces: [{ branch: "master", diff: { additions: 2060, deletions: 776 } }],
+    id: "browser",
+    title: "Mains — localhost:3000",
+    icon: <Web className="size-3 shrink-0 text-primary-200" />,
+    weight: 1.1,
+    thumb: "browser",
+    content: <BrowserPanel url="http://localhost:3000/" page={DEV_PAGE} className="rounded-none" />,
   },
-  { name: "home", icon: Home, tint: "text-green-500", workspaces: [{ branch: "main" }] },
+  {
+    id: "atlas",
+    title: "Mains 1.2 release notes",
+    icon: <Page className="size-3 shrink-0 text-primary-200" />,
+    weight: 1,
+    thumb: "page",
+    content: <AtlasPagePane />,
+  },
 ];
-
-function TitleBar({ sessionPanel }: { sessionPanel: boolean }) {
-  return (
-    <div className="flex shrink-0 items-center">
-      <div className={cn("flex shrink-0 items-center gap-3 px-3 py-2.5", SIDEBAR_WIDTH)}>
-        <div className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-          <span className="size-2.5 rounded-full bg-[#febc2e]" />
-          <span className="size-2.5 rounded-full bg-[#28c840]" />
-        </div>
-        <SidebarClose className="size-3.5 text-primary-200" />
-      </div>
-
-      <div className="flex min-w-0 flex-1 items-center gap-2 pr-3">
-        <WindowTab icon={<Codex className="size-3 shrink-0 text-primary-200" />} title="Confirm Full Access modal" />
-        <WindowTab icon={<Codex className="size-3 shrink-0" />} title="Compare Floating Chat layouts" active={false} className="w-36" />
-        <Plus className="size-3.5 shrink-0 text-primary-500" />
-
-        {/* The app's title-bar controls: session panel, terminal, add panel and
-            the right panel, drawn mirrored as the app does. */}
-        <div className="ml-auto flex items-center gap-3 text-primary-500">
-          {/* Filled while the session panel is open, as in the app. */}
-          {sessionPanel ? <SessionPanelToggle /> : <Menu className="size-3.5" />}
-          <TerminalPanel className="size-3.5" />
-          <Plus className="size-3.5" />
-          <SidebarClose className="size-3.5 rotate-180" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function SidebarPanel() {
-  return (
-    <div className="flex min-w-0 flex-1 flex-col pr-2 pb-2 pl-1">
-      {/* The space mode picker, in its sidebar appearance. */}
-      <SidebarModePicker mode="code" />
-
-      <div className="flex items-center gap-2 rounded-lg px-1.5 py-1 text-[10px] text-primary-100">
-        <Project className="size-3 text-primary-100" />
-        <span>Add Project</span>
-        <span className="ml-auto text-[9px] text-primary-400">⌘N</span>
-      </div>
-
-      <div className="mt-2 flex items-center justify-between px-1.5 py-1">
-        <span className="text-[10px] font-medium text-primary-400">Workspaces</span>
-        <Layers className="size-3 text-primary-200" />
-      </div>
-
-      <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-hidden">
-        {PROJECTS.map(({ name, icon: Icon, tint, workspaces }) => (
-          <div key={name}>
-            <div className="flex items-center gap-1.5 px-1.5 py-1">
-              <Icon className={cn("size-2.5 shrink-0", tint)} />
-              <span className="truncate text-[10px] font-medium text-primary-50">{name}</span>
-            </div>
-            {/* Rows line up with the project name; the app leaves the branch
-                mark off while the list is grouped by project. */}
-            {workspaces.map(({ branch, diff, active }) => (
-              <div
-                key={branch}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-lg py-1 pr-2 pl-5.5",
-                  active && "bg-primary-50/5 glass-outline"
-                )}
-              >
-                <span className="min-w-0 flex-1 truncate text-[10px] text-primary-100">{branch}</span>
-                {diff && (
-                  <DiffStat
-                    additions={diff.additions}
-                    deletions={diff.deletions}
-                    className="shrink-0 font-mono text-[8px]"
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /** The size the mockup is drawn at; ScaleToFit fits it to the container. */
 const DESIGN_WIDTH = 1152;
@@ -153,38 +108,45 @@ const DESIGN_HEIGHT = 684;
  * The content surface adds right padding when the session panel is open.
  */
 const CONTENT_COLUMN =
-  "relative mr-1 mb-1 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-(--demo-content) pl-11";
+  "relative mr-1 mb-1 flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-(--demo-content) pl-11";
 
 export function DevAppWindow({
   className,
   sessionPanel = false,
   designHeight = DESIGN_HEIGHT,
+  autoplay = false,
 }: {
   className?: string;
+  /**
+   * Once loaded and in view, fold the Claude chat into the title bar and
+   * bring it back, to show the split's minimize. The hero's window only.
+   */
+  autoplay?: boolean;
   /** Open the session panel on Create pull request, beside the chat. */
   sessionPanel?: boolean;
   /** 648 draws it at 16:9, to fill a video-shaped frame. */
   designHeight?: number;
 }) {
-  const chat = (
-    <div className="mx-auto flex min-h-0 w-full max-w-160 flex-1 flex-col">
-      <FullAccessChat />
-    </div>
-  );
-  // One chrome layer under both the title bar and the sidebar, around the
-  // content column.
-  const chrome = (content: React.ReactNode) => (
-    <div className="relative flex h-full flex-col bg-(--demo-chrome)">
-      <TitleBar sessionPanel={sessionPanel} />
-      <div className="flex min-h-0 flex-1">
-        <aside className={cn("flex shrink-0", SIDEBAR_WIDTH)}>
-          <NavigationRail />
-          <SidebarPanel />
-        </aside>
+  const chrome = (content: React.ReactNode) =>
+    sessionPanel ? (
+      <DevChrome
+        projects={PROJECTS}
+        title={<WindowTitle icon={CODEX_ICON}>{MAIN_CHAT}</WindowTitle>}
+        actions={
+          <>
+            {/* Filled while the session panel is open, as in the app. */}
+            <SessionPanelToggle />
+            <TerminalPanel className="size-3.5" />
+          </>
+        }
+      >
         {content}
-      </div>
-    </div>
-  );
+      </DevChrome>
+    ) : (
+      <DevChrome projects={PROJECTS} title={<SplitPaneGroup />} actions={<SplitTray />}>
+        {content}
+      </DevChrome>
+    );
 
   return (
     <ScaleToFit
@@ -200,7 +162,7 @@ export function DevAppWindow({
           aria-label={
             sessionPanel
               ? "The Mains desktop app with the session panel open to create a pull request from a Codex chat"
-              : "The Mains desktop app in a Codex chat that added a confirmation before Full Access"
+              : "The Mains desktop app with a finished Codex chat and a running Claude Code chat side by side"
           }
           // `text-left` is load-bearing: the hero centers its column.
           className="absolute inset-0 overflow-hidden text-left text-primary-200 select-none glass-outline"
@@ -211,13 +173,19 @@ export function DevAppWindow({
             <PrFlowProvider>
               {chrome(
                 <PrFlowColumn className={CONTENT_COLUMN} panel={<SessionPanel />}>
-                  {chat}
+                  <div className="mx-auto flex min-h-0 w-full max-w-160 flex-1 flex-col">
+                    <FullAccessChat />
+                  </div>
                 </PrFlowColumn>
               )}
               <PrFlowDialog />
             </PrFlowProvider>
           ) : (
-            chrome(<div className={cn(CONTENT_COLUMN, "pr-11")}>{chat}</div>)
+            // Two chats open; the browser tab and the Atlas page wait in the
+            // title bar until a click pours them back out.
+            <SplitProvider panes={SPLIT_PANES} initialVisible={["codex", "claude"]} autoplay={autoplay ? "browser" : undefined}>
+              {chrome(<SplitStage className="mr-1 mb-1 flex-1" />)}
+            </SplitProvider>
           )}
         </div>
       </div>

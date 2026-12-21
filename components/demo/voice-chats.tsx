@@ -5,7 +5,7 @@ import { CHAT_TABS, type ChatTabId } from "@/components/demo/chat-tabs-data";
 import { MarkdownMessage } from "@/components/demo/markdown-message";
 import {
   ArrowUp,
-  Attach,
+  Plus,
   ChevronDown,
   Clipboard,
   Clock,
@@ -89,7 +89,7 @@ const VOICE_CHAT_CONTROLS = (
   <>
     <span className="flex items-center gap-1 text-[10px]">
       <Codex className="size-3" />
-      <span className="text-primary-50">GPT 6.1 Sol</span>
+      <span className="text-primary-50">GPT 6.3 Astra</span>
       <span className="text-primary-400">Medium</span>
       <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
     </span>
@@ -106,21 +106,25 @@ const VOICE_CHAT_CONTROLS = (
  * The workspace composer, tracking the app's `RichInputForm` + `InputToolbar`.
  * While a call is live the primary button is Stop, with the microphone beside
  * it; in an idle Codex chat with nothing typed, it is Start voice chat.
- * `controls` are the pickers after the attach button.
+ * `controls` are the pickers after the attach button. A `running` turn shows
+ * Stop in the primary button's place.
  */
 export function Composer({
   voice,
   controls = VOICE_CHAT_CONTROLS,
+  placeholder = "Ask a follow-up, @ to mention, / for commands",
+  leading = <Plus className="size-3 shrink-0" />,
 }: {
-  voice: "live" | "idle";
+  voice: "live" | "idle" | "running";
   controls?: React.ReactNode;
+  placeholder?: string;
+  /** The first control, before the pickers: Add, as the app leads with. */
+  leading?: React.ReactNode;
 }) {
   return (
     <div className="mb-4 shrink-0 rounded-[18px] pb-1.5 glass-card bg-primary-900/20">
       <div className="relative pt-1 pr-16 pb-0.5 pl-3.5">
-        <span className="text-[10px] text-primary-400">
-          Ask a follow-up, use @ or / for commands, files, plugins, and skills
-        </span>
+        <span className="block truncate text-[10px] text-primary-400">{placeholder}</span>
         <kbd className="absolute top-2 right-2 px-1 py-0.5 font-sans text-[8px] text-primary-200">
           ⌘ ⇧ P to focus
         </kbd>
@@ -128,11 +132,18 @@ export function Composer({
 
       <div className="flex items-center justify-between gap-2 px-2 pt-3">
         <div className="ml-1 flex min-w-0 items-center gap-2.5 pr-2 text-primary-200">
-          <Attach className="size-3 shrink-0" />
+          {leading}
           {controls}
         </div>
 
-        {voice === "live" ? (
+        {voice === "running" ? (
+          <span
+            aria-label="Stop"
+            className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary-50"
+          >
+            <span className="size-1.5 rounded-[2px] bg-primary-950" />
+          </span>
+        ) : voice === "live" ? (
           <span className="flex shrink-0 items-center gap-2">
             <Microphone className="size-3.5 text-primary-300" />
             <span

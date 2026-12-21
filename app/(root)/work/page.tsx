@@ -37,7 +37,7 @@ export default function WorkPage() {
     <main className="min-h-screen">
       <GlobalDownloadGithubShortcuts />
       <HeroSection
-        appWindow={<AppWindow />}
+        appWindow={<AppWindow autoplay />}
         releaseCanvas={<HeroReleaseCanvas />}
         words={WORK_SCRAMBLE_WORDS}
         tagline="Think, create, and get things done."

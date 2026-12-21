@@ -109,6 +109,7 @@ export { default as MinimizeView } from "./minimize-view";
 export { default as Read } from "./read";
 export { default as Glob } from "./glob";
 export { default as Bash } from "./bash";
+export { default as Compass } from "./compass";
 export { default as Brain } from "./brain";
 export { default as Review } from "./review";
 export { default as Trash } from "./trash";
@@ -162,3 +163,6 @@ export { default as Gemini } from "./gemini";
 export { default as Code } from "./code";
 
 export { default as Bookmark } from "./bookmark";
+export { default as Drag } from "./drag";
+export { default as Playbooks } from "./playbooks";
+export { default as Antigravity } from "./antigravity";

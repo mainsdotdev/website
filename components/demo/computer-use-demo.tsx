@@ -10,7 +10,7 @@ import { Shine } from "@/components/demo/spinners";
 import { WorkWindow } from "@/components/demo/work-window";
 import {
   ArrowUp,
-  Attach,
+  Plus,
   BoltFill,
   BrowserCursor,
   ChevronDown,
@@ -246,10 +246,10 @@ function Composer({ typed, phase }: { typed: number; phase: "typing" | "running"
         <kbd className="absolute top-2.5 right-3 font-sans text-[8px] text-primary-400">⌘ ⇧ P to focus</kbd>
       </div>
       <div className="flex items-center gap-3 px-3.5 pt-2.5 text-[10px] text-primary-200">
-        <Attach className="size-3" />
+        <Plus className="size-3" />
         <span className="flex items-center gap-1">
           <Codex className="size-3" />
-          <span className="text-primary-50">GPT 6.1 Sol</span>
+          <span className="text-primary-50">GPT 6.3 Astra</span>
           <span className="text-primary-400">Extra High</span>
           <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
         </span>

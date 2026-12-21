@@ -3,31 +3,32 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { NavigationRail } from "@/components/demo/navigation-rail";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { Shine, SquareSpinner } from "@/components/demo/spinners";
+import { WindowTitle } from "@/components/demo/dev-window-chrome";
 import { WindowFrame, WORK_PROJECTS } from "@/components/demo/work-window";
-import { WindowTab } from "@/components/demo/window-tab";
 import {
   ArrowUp,
-  Attach,
+  Plus,
   Bolt,
   Bookmark,
   Brain,
   BrowserCursor,
   Cat,
+  ChevronDown,
   Clipboard,
+  Close,
   Cpu,
   Edit,
   Ellipsis,
   Globe,
+  Layers,
   Library,
   Mains,
   Minus,
   Page,
   Passport,
   Picture,
-  Plus,
   Read,
   Star,
   Trash,
@@ -377,25 +378,6 @@ function PageView({ t, reducedMotion }: { t: number; reducedMotion: boolean }) {
     : { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const };
   return (
     <>
-      {/* The page toolbar: breadcrumb, then favorite and the page menu. */}
-      <div className="flex h-6.5 shrink-0 items-center justify-between px-3">
-        <div className="flex min-w-0 items-center gap-1 text-[10px]">
-          <span className="font-medium text-primary-100">Pages</span>
-          <span className="text-primary-600">/</span>
-          <PageIcon
-            dressed={dressed}
-            className="size-3 shrink-0 text-primary-400"
-          />
-          <span className="truncate text-primary-300">
-            {saved ? PAGE_TITLE : FIRST_TITLE}
-          </span>
-        </div>
-        <div className="flex items-center gap-2.5 text-primary-300">
-          <Star className="size-3" />
-          <Ellipsis className="size-3" />
-        </div>
-      </div>
-
       <div className="min-h-0 flex-1 overflow-hidden">
         {/* The cover runs the width of the page and opens down when it lands. */}
         <motion.div
@@ -691,7 +673,7 @@ function Composer({ typed, running }: { typed: number; running: boolean }) {
   return (
     <div className="flex min-h-8 items-end gap-2 py-1 pr-1 pl-3 text-[10px]">
       <span className="flex h-6 shrink-0 items-center">
-        <Attach className="size-3 text-primary-300" />
+        <Plus className="size-3 text-primary-300" />
       </span>
       <span className="min-w-0 flex-1 py-1.25 leading-3.5">
         {typed > 0 ? (
@@ -927,10 +909,10 @@ const ROW =
 function AtlasSidebar({ title, dressed }: { title: string; dressed: boolean }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col pr-2 pb-2 pl-1">
-      <div className="px-1.5 pb-1 text-xs font-medium tracking-tight text-primary-50">
+      <div className="flex h-7 items-center px-1.5 text-[13px] font-medium tracking-tight text-primary-50">
         Atlas
       </div>
-      <div className={cn(ROW, "mt-1 mb-2")}>
+      <div className={cn(ROW, "mt-2 mb-2")}>
         <Edit className="size-3 shrink-0" />
         New page
       </div>
@@ -947,8 +929,9 @@ function AtlasSidebar({ title, dressed }: { title: string; dressed: boolean }) {
         </div>
       ))}
 
-      <div className="mt-4 px-1.5 py-1 text-[10px] text-primary-400">
+      <div className="mt-4 flex items-center gap-1 px-1.5 py-1 text-[10px] text-primary-400">
         Recents
+        <ChevronDown className="size-2.5" />
       </div>
       <div className={cn(ROW, "bg-primary-50/5 glass-outline")}>
         <PageIcon dressed={dressed} className="size-3 shrink-0" />
@@ -962,6 +945,10 @@ function AtlasSidebar({ title, dressed }: { title: string; dressed: boolean }) {
       <div className="mt-3 px-1.5 py-1 text-[10px] text-primary-400">
         Projects
       </div>
+      <div className={ROW}>
+        <Layers className="size-3 shrink-0" />
+        All projects
+      </div>
       {WORK_PROJECTS.map(({ name, Icon, tint }) => (
         <div key={name} className={ROW}>
           <Icon className={cn("size-3 shrink-0", tint)} />
@@ -969,10 +956,10 @@ function AtlasSidebar({ title, dressed }: { title: string; dressed: boolean }) {
         </div>
       ))}
 
-      <div className={cn(ROW, "mt-auto")}>
-        <Trash className="size-3 shrink-0" />
-        Trash
-      </div>
+      {/* Trash sits at the sidebar's foot, level with the account avatar. */}
+      <span title="Trash" className="mt-auto flex justify-end px-1.5 text-primary-400">
+        <Trash className="size-3" />
+      </span>
     </div>
   );
 }
@@ -1017,22 +1004,19 @@ function Run({
   return (
     <ScaleToFit designWidth={DESIGN_WIDTH} designHeight={DESIGN_HEIGHT}>
       <WindowFrame
-        tabs={
-          <>
-            <WindowTab
-              icon={
-                <PageIcon
-                  dressed={dressed}
-                  className="size-3 shrink-0 text-primary-200"
-                />
-              }
-              title={title}
-            />
-            <Plus className="size-3.5 shrink-0 text-primary-300" />
-          </>
+        title={
+          <WindowTitle icon={<PageIcon dressed={dressed} className="size-3 shrink-0 text-primary-200" />}>
+            {title}
+          </WindowTitle>
         }
-        titleBarEnd={<Web className="size-3.5" />}
-        rail={<NavigationRail mode="work" activeLabel="Atlas" showSpaces />}
+        actions={
+          <span className="flex items-center gap-2.5 text-primary-300">
+            <Star className="size-3.5" />
+            <Ellipsis className="size-3.5" />
+            <Close className="size-3" />
+          </span>
+        }
+        activeLabel="Atlas"
         sidebar={<AtlasSidebar title={title} dressed={dressed} />}
       >
         <PageView t={at} reducedMotion={reducedMotion} />

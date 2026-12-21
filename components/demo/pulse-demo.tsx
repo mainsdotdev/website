@@ -7,10 +7,11 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { Close, Plus, Search } from "@/components/icons";
+import { Clock, Close, Plus, Search } from "@/components/icons";
 import { OrbFlightSlot } from "@/components/orb-flight";
 import { cn } from "@/lib/utils";
-import { NavigationRail } from "./navigation-rail";
+import { ChromeTitleBar, WindowTitle } from "./dev-window-chrome";
+import { GlassNavigationRail } from "./navigation-rail";
 import { INITIAL_PULSES, PULSE_TEMPLATES, type DemoPulse } from "./pulse-data";
 import { ScaleToFit } from "./scale-to-fit";
 
@@ -122,20 +123,16 @@ export function PulseDemo({ className }: { className?: string }) {
         aria-label="Pulse scheduled automations in Mains Work"
         className="relative flex h-full flex-col overflow-hidden bg-(--demo-chrome) text-left text-primary-200 select-none"
       >
-        <div
-          aria-hidden
-          className="flex h-7 shrink-0 items-center gap-1.5 px-3"
-        >
-          <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-          <span className="size-2.5 rounded-full bg-[#febc2e]" />
-          <span className="size-2.5 rounded-full bg-[#28c840]" />
-        </div>
+        <ChromeTitleBar
+          sidebar={false}
+          title={<WindowTitle icon={<Clock className="size-3 shrink-0 text-primary-200" />}>Pulse</WindowTitle>}
+        />
 
         <div className="flex min-h-0 flex-1">
-          <NavigationRail mode="work" activeLabel="Pulse" showSpaces />
+          <GlassNavigationRail activeLabel="Pulse" />
           <main
             inert={draft !== null}
-            className="mr-1 mb-1 min-w-0 flex-1 overflow-y-auto rounded-xl bg-(--demo-content) px-8 pt-10 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="mr-1 mb-1 min-w-0 flex-1 overflow-y-auto rounded-2xl bg-(--demo-content) px-8 pt-10 pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             <div className="mx-auto max-w-152">
               <header className="flex items-start justify-between gap-5">

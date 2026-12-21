@@ -8,7 +8,7 @@ import { Shine } from "@/components/demo/spinners";
 import { TurnChangesCard } from "@/components/demo/turn-changes-card";
 import {
   ArrowUp,
-  Attach,
+  Plus,
   Bolt,
   ChevronDown,
   Clipboard,
@@ -228,10 +228,10 @@ export function ComposerMentionDemo({ className }: { className?: string }) {
             <kbd className="absolute top-2.5 right-3 font-sans text-[8px] text-primary-400">⌘ ⇧ P to focus</kbd>
           </div>
           <div className="flex items-center gap-3 px-3.5 pt-3 text-[10px] text-primary-200">
-            <Attach className="size-3" />
+            <Plus className="size-3" />
             <span className="flex items-center gap-1">
               <Codex className="size-3" />
-              <span className="text-primary-50">GPT 6 Sol</span>
+              <span className="text-primary-50">GPT 6.3 Astra</span>
               <span className="text-primary-400">Extra High</span>
               <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
             </span>

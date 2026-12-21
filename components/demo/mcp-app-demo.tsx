@@ -1,10 +1,11 @@
 import { DesignEditor } from "@/components/demo/design-editor";
 import { FloatingChat, FloatingChatComposer } from "@/components/demo/floating-chat";
-import { McpAppSurface, McpAppTabBar } from "@/components/demo/mcp-app-panel";
-import { ProjectSidebar, SIDEBAR_WIDTH } from "@/components/demo/project-sidebar";
+import { McpAppSurface } from "@/components/demo/mcp-app-panel";
+import { DevChrome, WindowTitle } from "@/components/demo/dev-window-chrome";
+import { WorkSidebarPanel } from "@/components/demo/work-sidebar";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { OrbFlightSlot } from "@/components/orb-flight";
-import { Apps, ArrowUp, Branch, Clipboard, SidebarClose } from "@/components/icons";
+import { Apps, ArrowUp, Branch, Clipboard, Close, MinimizeView, Refresh } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -63,6 +64,8 @@ function Transcript() {
   );
 }
 
+const SOCIAL_CARD_CHAT = { id: "card", title: "Social card for 0.15", age: "now" };
+
 const DESIGN_WIDTH = 1152;
 const DESIGN_HEIGHT = 648;
 
@@ -79,21 +82,17 @@ export function McpAppDemo({ className }: { className?: string }) {
         aria-label="Mains with a Canva MCP App expanded to fill the window, editing a social card, and the chat that opened it floating over it"
         className="relative h-full w-full overflow-hidden bg-primary-950 text-left text-primary-200 select-none glass-outline"
       >
-        <div className="relative flex h-full flex-col bg-(--demo-chrome)">
-          <div className="flex shrink-0 items-center">
-            <div className={cn("flex shrink-0 items-center gap-3 px-3 py-2.5", SIDEBAR_WIDTH)}>
-              <div className="flex items-center gap-1.5">
-                <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-                <span className="size-2.5 rounded-full bg-[#febc2e]" />
-                <span className="size-2.5 rounded-full bg-[#28c840]" />
-              </div>
-              <SidebarClose className="size-3.5 text-primary-200" />
-            </div>
-            <McpAppTabBar appName="Canva" />
-          </div>
-
-          <div className="flex min-h-0 flex-1">
-            <ProjectSidebar />
+        <DevChrome
+          title={<WindowTitle icon={<Apps className="size-3 shrink-0 text-primary-200" />}>Canva</WindowTitle>}
+          actions={
+            <>
+              <Refresh className="size-3.5 rotate-180" />
+              <MinimizeView className="size-3.5" />
+              <Close className="size-3" />
+            </>
+          }
+          sidebar={<WorkSidebarPanel projectChats={{ "Visual Works": [SOCIAL_CARD_CHAT] }} active={SOCIAL_CARD_CHAT.id} />}
+        >
             <McpAppSurface className="mr-1 mb-1">
               <DesignEditor />
               <FloatingChat
@@ -104,8 +103,7 @@ export function McpAppDemo({ className }: { className?: string }) {
                 <Transcript />
               </FloatingChat>
             </McpAppSurface>
-          </div>
-        </div>
+        </DevChrome>
       </div>
     </ScaleToFit>
   );

@@ -43,7 +43,7 @@ function MateDetails({ mate }: { mate: Mate }) {
       </dl>
       <dl className={cn(CARD, "divide-y divide-primary-50/6 px-3 [&>div]:py-2")}>
         <DetailRow label="Space" value="Codex" />
-        <DetailRow label="Model" value="GPT 6.2 Sol" />
+        <DetailRow label="Model" value="GPT 6.3 Astra" />
         <DetailRow label="Effort" value="Medium" />
       </dl>
 

@@ -88,13 +88,14 @@ export default function Home() {
         <BlueprintBackdrop />
         <BlueprintColumn>
           <DevHeroSection
-            appWindow={<DevAppWindow />}
+            appWindow={<DevAppWindow autoplay />}
             appWindowAside={
-              // Against the window's bottom-right corner, dropping a little below
-              // it. It overlaps only the gutter beside the chat column (~14% of the
-              // window) and grows into the page margin as the viewport allows.
+              // Against the window's bottom-left corner, dropping a little below
+              // it. The split panes fill the right side, so it overlaps only the
+              // empty foot of the sidebar, below the centered rail, and grows
+              // into the page margin as the viewport allows.
               // Below `lg` the window fills the width, so there is no edge to sit on.
-              <PhoneChat className="pointer-events-none absolute -right-[3%] -bottom-[6%] hidden w-[17%] lg:block xl:-right-[5%] xl:w-[19%] 2xl:-right-[10%] 2xl:w-[24%]" />
+              <PhoneChat className="pointer-events-none absolute -bottom-[16%] -left-[3%] hidden w-[11%] lg:block xl:-left-[5%] 2xl:-bottom-[18%] 2xl:-left-[8%] 2xl:w-[12%]" />
             }
           />
 

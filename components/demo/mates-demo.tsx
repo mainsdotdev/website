@@ -6,9 +6,8 @@ import { Fragment, useId, useRef, useState } from "react";
 import { AgentTurn, UserTurn } from "@/components/demo/chat-turn";
 import { MateProfile, type MateProfileTab } from "@/components/demo/mate-profile";
 import { MATE_GROUPS, RELEASE_MATES, type Mate } from "@/components/demo/mates-demo-data";
-import { NavigationRail } from "@/components/demo/navigation-rail";
+import { WindowTitle } from "@/components/demo/dev-window-chrome";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
-import { WindowTab } from "@/components/demo/window-tab";
 import { WindowFrame } from "@/components/demo/work-window";
 import { ChevronRight, Plus, SidebarOpen, VoiceWave } from "@/components/icons";
 import { HeroWindow } from "@/components/sections/hero-section";
@@ -104,13 +103,12 @@ export function MatesDemo() {
       <HeroWindow appWindow={
         <ScaleToFit designWidth={1152} designHeight={648}>
           <WindowFrame
-            tabs={
-              <WindowTab
-                title={selected.name}
-                icon={<Image src={selected.avatar} width={24} height={24} alt="" unoptimized className="size-4" />}
-              />
+            title={
+              <WindowTitle icon={<Image src={selected.avatar} width={24} height={24} alt="" unoptimized className="size-4" />}>
+                {selected.name}
+              </WindowTitle>
             }
-            titleBarEnd={
+            actions={
               <button
                 ref={profileToggle}
                 type="button"
@@ -123,7 +121,7 @@ export function MatesDemo() {
                 <SidebarOpen aria-hidden="true" className="size-3.5" />
               </button>
             }
-            rail={<NavigationRail mode="work" activeLabel="Mates" showSpaces showPinnedApps />}
+            activeLabel="Mates"
             sidebar={
               <div className="min-w-0 flex-1 pr-2 pb-2 pl-1">
                 <p className="mb-3 px-1.5 pb-1 text-xs font-medium tracking-tight text-primary-100">Mates</p>

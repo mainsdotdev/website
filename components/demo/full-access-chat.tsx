@@ -13,6 +13,7 @@ import {
   Glob,
   Goal,
   Grep,
+  Plus,
   React as ReactFileIcon,
   Read,
 } from "@/components/icons";
@@ -28,7 +29,7 @@ import {
 const ICON = "size-3 shrink-0";
 
 /** A collapsed run of tool calls: up to three of its kinds, then a summary. */
-function ToolGroup({ icons, summary }: { icons: React.ReactNode; summary: string }) {
+export function ToolGroup({ icons, summary }: { icons: React.ReactNode; summary: string }) {
   return (
     <div className="flex items-center gap-1 text-[10px] text-primary-400">
       <span className="flex items-center gap-1">{icons}</span>
@@ -51,26 +52,31 @@ function FileCitation({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** The app's newer composer leads with Add rather than Attach. */
+export const COMPOSER_ADD = <Plus className="size-3 shrink-0" />;
+
 const COMPOSER_CONTROLS = (
   <>
-    <span className="flex items-center gap-1 text-[10px] text-primary-50">
+    <span className="flex shrink-0 items-center gap-1 text-[10px] text-primary-50">
       <Codex className="size-3" />
-      <span>GPT 6 Sol Extra High</span>
+      <span>
+        GPT 6.3 Astra <span className="text-primary-400">Medium</span>
+      </span>
       <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
     </span>
-    <Bolt className="size-3" />
-    <span className="flex items-center gap-1 text-[10px] text-primary-50">
-      <Edit className="size-3" />
-      <span>Write</span>
+    <Bolt className="size-3 shrink-0" />
+    <span className="flex min-w-0 items-center gap-1 text-[10px] text-primary-50">
+      <Edit className="size-3 shrink-0" />
+      <span className="truncate">Workspace Write</span>
       <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
     </span>
-    <Goal className="size-3" />
+    <Goal className="size-3 shrink-0" />
   </>
 );
 
 export function FullAccessChat() {
   return (
-    <ChatLayout footer={<Composer voice="idle" controls={COMPOSER_CONTROLS} />}>
+    <ChatLayout footer={<Composer voice="idle" leading={COMPOSER_ADD} controls={COMPOSER_CONTROLS} />}>
       <div className="flex flex-col items-end gap-1.5">
         <Image
           src="/demos/full-access-modal.png"

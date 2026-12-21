@@ -15,7 +15,7 @@ import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { Shine } from "@/components/demo/spinners";
 import { WorkWindow } from "@/components/demo/work-window";
 import {
-  Attach,
+  Plus,
   BoltFill,
   ChevronDown,
   Codex,
@@ -200,10 +200,10 @@ function Composer({ live, pressed }: { live: boolean; pressed: boolean }) {
         </kbd>
       </div>
       <div className="flex items-center gap-3 px-3.5 pt-2.5 text-[10px] text-primary-200">
-        <Attach className="size-3" />
+        <Plus className="size-3" />
         <span className="flex items-center gap-1">
           <Codex className="size-3" />
-          <span className="text-primary-50">GPT 6.1 Sol</span>
+          <span className="text-primary-50">GPT 6.3 Astra</span>
           <span className="text-primary-400">Extra High</span>
           <ChevronDown
             className="size-2.5 text-primary-400"
