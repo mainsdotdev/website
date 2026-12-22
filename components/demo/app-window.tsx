@@ -4,7 +4,7 @@ import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { SplitPaneGroup, SplitProvider, SplitStage, SplitTray, type SplitPaneSpec } from "@/components/demo/split-panes";
 import { DailyPlanChat, DinnerPlanChat, ImageChat } from "@/components/demo/voice-chats";
 import { WorkSplitSidebar } from "@/components/demo/work-split-sidebar";
-import { Codex } from "@/components/icons";
+import { Gpt } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
  * and the sidebar pour a minimized chat back out of the title bar.
  */
 
-const CODEX_ICON = <Codex className="size-3 shrink-0 text-primary-100" />;
+const CODEX_ICON = <Gpt className="size-3 shrink-0 text-primary-100" />;
 
 /** A chat's column inside its pane, at the measure the app caps it to. */
 function ChatBody({ children }: { children: React.ReactNode }) {

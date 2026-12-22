@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { EDITED_FILES } from "@/components/demo/full-access-data";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { Shine } from "@/components/demo/spinners";
@@ -12,7 +11,7 @@ import {
   Bolt,
   ChevronDown,
   Clipboard,
-  Codex,
+  Gpt,
   Edit,
   Goal,
   Chat,
@@ -22,6 +21,7 @@ import {
   VoiceWave,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
  * The end of a Codex chat and its composer, after the app's workspace input:
@@ -156,7 +156,7 @@ const DESIGN_WIDTH = 640;
 const DESIGN_HEIGHT = 360;
 
 export function ComposerMentionDemo({ className }: { className?: string }) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const [step, setStep] = useState<Step>("idle");
   const [loop, setLoop] = useState(0);
 
@@ -230,7 +230,7 @@ export function ComposerMentionDemo({ className }: { className?: string }) {
           <div className="flex items-center gap-3 px-3.5 pt-3 text-[10px] text-primary-200">
             <Plus className="size-3" />
             <span className="flex items-center gap-1">
-              <Codex className="size-3" />
+              <Gpt className="size-3" />
               <span className="text-primary-50">GPT 6.3 Astra</span>
               <span className="text-primary-400">Extra High</span>
               <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />

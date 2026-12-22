@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Confetti, type ConfettiHandle } from "@/components/demo/confetti";
 import { MockupSoundContext } from "@/components/demo/mockup-sound";
 import { MockupActiveContext } from "@/components/demo/pr-flow";
@@ -15,13 +15,14 @@ import {
   BrowserCursor,
   ChevronDown,
   Clipboard,
-  Codex,
+  Gpt,
   Fork,
   Goal,
   Mains,
   VoiceWave,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
  * A Codex chat in Mains' Work mode driving the Mac through Computer Use,
@@ -248,7 +249,7 @@ function Composer({ typed, phase }: { typed: number; phase: "typing" | "running"
       <div className="flex items-center gap-3 px-3.5 pt-2.5 text-[10px] text-primary-200">
         <Plus className="size-3" />
         <span className="flex items-center gap-1">
-          <Codex className="size-3" />
+          <Gpt className="size-3" />
           <span className="text-primary-50">GPT 6.3 Astra</span>
           <span className="text-primary-400">Extra High</span>
           <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
@@ -463,7 +464,7 @@ function Run({ shown, audio, reducedMotion }: { shown: boolean; audio: HTMLAudio
 export function ComputerUseDemo({ className }: { className?: string }) {
   const shown = useContext(MockupActiveContext);
   const { audio, replay } = useContext(MockupSoundContext);
-  const reducedMotion = useReducedMotion() ?? false;
+  const reducedMotion = usePrefersReducedMotion();
 
   return (
     <div className={cn("relative", className)}>

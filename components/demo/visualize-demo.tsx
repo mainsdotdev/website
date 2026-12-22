@@ -4,7 +4,7 @@ import { GlassNavigationRail } from "@/components/demo/navigation-rail";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { Composer, TurnMeta, UserTurn } from "@/components/demo/voice-chats";
 import { WorkSidebarPanel } from "@/components/demo/work-sidebar";
-import { ArrowUp, Bolt, ChevronDown, Codex, Document, Gallery, Goal, Menu, Web } from "@/components/icons";
+import { ArrowUp, Bolt, ChevronDown, Document, Gallery, Goal, Gpt, Menu, Web } from "@/components/icons";
 import { OrbFlightSlot } from "@/components/orb-flight";
 import { cn } from "@/lib/utils";
 
@@ -13,7 +13,7 @@ const GO_CHAT = { id: "go", title: "Learn To Play Go", age: "now" };
 const CONTROLS = (
   <>
     <span className="flex items-center gap-1 text-[10px]">
-      <Codex className="size-3" />
+      <Gpt className="size-3" />
       <span className="text-primary-50">GPT 6.3 Astra</span>
       <span className="text-primary-400">Extra High</span>
       <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
@@ -36,7 +36,7 @@ export function VisualizeDemo({ className }: { className?: string }) {
       <div role="group" aria-label="Mains Work teaching Go with an interactive Visualize lesson" className="relative flex h-full flex-col overflow-hidden bg-(--demo-chrome) text-left text-primary-200 select-none">
         <ChromeTitleBar
           sidebar
-          title={<WindowTitle icon={<Codex className="size-3 shrink-0 text-primary-100" />}>{GO_CHAT.title}</WindowTitle>}
+          title={<WindowTitle icon={<Gpt className="size-3 shrink-0 text-primary-100" />}>{GO_CHAT.title}</WindowTitle>}
           actions={<><Menu className="size-3.5" /><Web className="size-3.5" /></>}
         />
         <div className="flex min-h-0 flex-1">

@@ -9,8 +9,8 @@ import {
   Bell,
   Chart,
   ClaudeMark,
-  Codex,
-  Antigravity,
+  Gpt,
+  AntigravityColor,
   OpenCode,
   Cursor,
   DeviceDesktop,
@@ -64,10 +64,10 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: "Providers",
     items: [
       { label: "Claude", icon: ClaudeMark },
-      { label: "Codex", icon: Codex },
+      { label: "Codex", icon: Gpt },
       { label: "Cursor", icon: Cursor },
       { label: "OpenCode", icon: OpenCode },
-      { label: "Antigravity", icon: Antigravity },
+      { label: "Antigravity", icon: AntigravityColor },
     ],
   },
 ];

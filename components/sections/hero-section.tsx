@@ -2,6 +2,7 @@ import { div as MotionDiv } from "framer-motion/client";
 import type { ReactNode } from "react";
 import HeaderSpacer from "@/components/header-spacer";
 import { ScrambleText } from "@/components/scramble-text";
+import { WindText } from "@/components/wind-text";
 import { FADE_IN_BLUR_DELAY, FADE_IN_BLUR_UP_DELAY } from "@/lib/animations";
 import { cn } from "@/lib/utils";
 import { PlatformHeroActions } from "./hero-actions";
@@ -10,14 +11,15 @@ export { HeroActionLink, HeroActionRow, HeroActions } from "./hero-actions";
 
 const HERO_SCRAMBLE_WORDS = [
   "agents.",
-  "chats.",
-  "issues.",
-  "plans.",
-  "PRs.",
   "ideas.",
-  "bugs.",
-  "you.",
-  "all.",
+  "reviews.",
+  "Mondays.",
+  "research.",
+  "chores.",
+  "launches.",
+  "hunches.",
+  "deadlines.",
+  "tomorrow.",
 ] as const;
 
 /** Shared hero typography and entrance, with an optional fixed headline. */
@@ -26,6 +28,7 @@ export function HeroHeadline({
   tagline = "Run coding agents. Review diffs. Manage runs.",
   title,
   id,
+  effect = "scramble",
 }: {
   words?: readonly string[];
   /** The line under the headline. */
@@ -33,6 +36,8 @@ export function HeroHeadline({
   /** A fixed headline instead of the cycling "Mains for …" copy. */
   title?: string;
   id?: string;
+  /** Word transition style for the cycling headline. */
+  effect?: "scramble" | "wind";
 }) {
   return (
     <MotionDiv
@@ -43,7 +48,7 @@ export function HeroHeadline({
         id={id}
         className="font-sans relative mx-auto inline-block w-max max-w-full text-[2rem] leading-[1.15] font-normal tracking-tight text-primary-50/95 sm:text-4xl md:text-5xl lg:text-[3.25rem]"
       >
-        {title ?? <CyclingHeadline words={words} />}
+        {title ?? <CyclingHeadline words={words} effect={effect} />}
       </h1>
       <p className="mt-3 text-lg leading-snug text-primary-400 sm:text-xl md:text-xl">
         {tagline}
@@ -52,7 +57,13 @@ export function HeroHeadline({
   );
 }
 
-function CyclingHeadline({ words }: { words: readonly string[] }) {
+function CyclingHeadline({
+  words,
+  effect = "scramble",
+}: {
+  words: readonly string[];
+  effect?: "scramble" | "wind";
+}) {
   const cycleWords = words.length ? words : HERO_SCRAMBLE_WORDS;
   // Reserve space for the longest word so the headline stays in place.
   const longest = cycleWords.reduce(
@@ -69,9 +80,18 @@ function CyclingHeadline({ words }: { words: readonly string[] }) {
         <span>Mains for</span>
         <span>{longest}</span>
       </span>
-      <span className="absolute inset-0 flex min-w-0 flex-nowrap items-baseline justify-start gap-x-1.5 overflow-hidden">
+      <span
+        className={cn(
+          "absolute inset-0 flex min-w-0 flex-nowrap items-baseline justify-start gap-x-1.5",
+          effect === "scramble" && "overflow-hidden"
+        )}
+      >
         <span className="shrink-0">Mains for</span>
-        <ScrambleText words={cycleWords} className="text-primary-200" />
+        {effect === "wind" ? (
+          <WindText words={cycleWords} className="text-primary-200" />
+        ) : (
+          <ScrambleText words={cycleWords} className="text-primary-200" />
+        )}
       </span>
     </>
   );

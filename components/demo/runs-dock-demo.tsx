@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { CLAUDE_ICON, CODEX_ICON, DevSidebar, sidebarProjects } from "@/components/demo/dev-window-chrome";
 import type { IconComponent } from "@/components/demo/navigation-rail";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { Shine, SquareSpinner } from "@/components/demo/spinners";
-import { Antigravity, ChevronDown, ClaudeMark, Codex, Cursor, Plus } from "@/components/icons";
+import { AntigravityColor, ChevronDown, ClaudeMark, Cursor, Gpt, Plus } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
  * The bottom-left corner of the Mains window: the 1.2 sidebar with its
@@ -23,7 +23,7 @@ type Run = {
   Icon: IconComponent;
   /** The app's provider colors (`--color-claude` and friends), for the spinner. */
   color: string;
-  /** Claude's and Antigravity's marks carry their color in the app; the rest take the text's. */
+  /** Claude's mark is tinted, as in the app. Antigravity's has its own colors; the rest take the text's. */
   iconTint?: string;
   workspace: string;
   /** Seconds the run had been going when the page opened. */
@@ -47,7 +47,7 @@ const RUNS: Run[] = [
   {
     title: "Move run queue to SQLite WAL mode",
     provider: "Codex",
-    Icon: Codex,
+    Icon: Gpt,
     color: "#0169cc",
     workspace: "feat/run-queue",
     startedSecondsAgo: 461,
@@ -56,10 +56,9 @@ const RUNS: Run[] = [
   {
     title: "Add webhook triggers to Playbooks",
     provider: "Antigravity",
-    Icon: Antigravity,
+    Icon: AntigravityColor,
     // The app's `--color-gemini`.
     color: "#4285f4",
-    iconTint: "#3186ff",
     workspace: "feat/playbook-webhooks",
     startedSecondsAgo: 242,
     activity: "Editing playbooks/webhook-entry.ts",
@@ -171,7 +170,7 @@ function RunsDock({ fanned, tick }: { fanned: boolean; tick: number }) {
 }
 
 const CURSOR_ICON = <Cursor className="size-3 shrink-0 text-primary-100" />;
-const ANTIGRAVITY_ICON = <Antigravity className="size-3 shrink-0 text-[#3186ff]" />;
+const ANTIGRAVITY_ICON = <AntigravityColor className="size-3 shrink-0" />;
 
 /**
  * Runs are chats, so the sidebar lists them under their projects, spinning
@@ -221,7 +220,7 @@ const DESIGN_WIDTH = 640;
 const DESIGN_HEIGHT = 360;
 
 export function RunsDockDemo({ className }: { className?: string }) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const [fanned, setFanned] = useState(false);
   const [tick, setTick] = useState(0);
 

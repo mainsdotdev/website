@@ -197,3 +197,25 @@ export const MATE_GROUPS = [
 ] as const;
 
 export type Mate = (typeof MATE_GROUPS)[number]["mates"][number];
+
+const [scout, quill, orbit] = RELEASE_MATES;
+
+/** The release team's work on Checkout PR #184, one assignment per Mate. */
+export const ASSIGNMENTS = [
+  { mate: scout, title: "Flag the duplicate-charge risk", detail: "1 finding with a suggested regression test" },
+  { mate: quill, title: "Draft the checkout release note", detail: "Linked to the payment retry fix" },
+  { mate: orbit, title: "Check the merge status for Friday’s recap", detail: "Fridays at 4 PM" },
+] as const;
+
+/** The steps in Scout's checkout review skill. */
+export const REVIEW_STEPS = [
+  "Check payment retries and timeouts.",
+  "Link each finding to the relevant file in the PR diff.",
+  "Suggest a regression test for each finding.",
+];
+
+export const ROUTINES = [
+  { title: "Weekly release recap", trigger: "Fridays at 4 PM", mode: "Work", state: "Active" },
+  { title: "Review open pull requests", trigger: "Mondays at 9 AM", mode: "Code", state: "Active" },
+  { title: "Draft checkout release notes", trigger: "Webhook on successful deployment", mode: "Work", state: "Dev build" },
+];

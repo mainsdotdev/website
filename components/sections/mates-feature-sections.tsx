@@ -1,23 +1,19 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { UserTurn } from "@/components/demo/chat-turn";
-import { CHECKOUT_REVIEW_SKILL, MATE_GROUPS, RELEASE_MATES, type Mate } from "@/components/demo/mates-demo-data";
+import {
+  ASSIGNMENTS,
+  CHECKOUT_REVIEW_SKILL,
+  MATE_GROUPS,
+  RELEASE_MATES,
+  REVIEW_STEPS,
+  ROUTINES,
+  type Mate,
+} from "@/components/demo/mates-demo-data";
 import { Brain, Chat, Clock, Connect, Document, Edit, FolderGit, Notes, Pr, Sparkles } from "@/components/icons";
 import { SectionHeader } from "@/components/section-header";
 
 const [scout, quill, orbit] = RELEASE_MATES;
-
-const ASSIGNMENTS = [
-  { mate: scout, title: "Flag the duplicate-charge risk", detail: "1 finding with a suggested regression test" },
-  { mate: quill, title: "Draft the checkout release note", detail: "Linked to the payment retry fix" },
-  { mate: orbit, title: "Check the merge status for Friday’s recap", detail: "Fridays at 4 PM" },
-] as const;
-
-const REVIEW_STEPS = [
-  "Check payment retries and timeouts.",
-  "Link each finding to the relevant file in the PR diff.",
-  "Suggest a regression test for each finding.",
-];
 
 const SCOUT_SETUP = [
   { label: "Instructions", example: "Review checkout changes before merge and flag anything that could break payments.", Icon: Edit, accent: scout.accent, ink: scout.ink },
@@ -31,12 +27,6 @@ const HANDOFFS = [
   { title: "Work in the source project", description: "Mention a Mate in a Code chat and point it to the files or changes you want reviewed.", Icon: FolderGit },
   { title: "Delegate within a team", description: "Mates on the same team can hand off an assignment along with their findings or draft.", Icon: Connect },
   { title: "Step in when needed", description: "Open an assignment to answer a question, review an approval request, or pick up the result.", Icon: Chat },
-];
-
-const ROUTINES = [
-  { title: "Weekly release recap", trigger: "Fridays at 4 PM", mode: "Work", state: "Active" },
-  { title: "Review open pull requests", trigger: "Mondays at 9 AM", mode: "Code", state: "Active" },
-  { title: "Draft checkout release notes", trigger: "Webhook on successful deployment", mode: "Work", state: "Dev build" },
 ];
 
 const MEMORIES = [

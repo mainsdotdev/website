@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import { LayoutGroup, motion } from "framer-motion";
 import { MockupSoundContext, unlockAudio } from "@/components/demo/mockup-sound";
 import { MockupActiveContext } from "@/components/demo/pr-flow";
 import { Refresh, Speaker } from "@/components/icons";
 import { WORK_USE_CASES } from "@/components/sections/dev-use-cases-section";
 import { MAINS_DOCS_URL } from "@/lib/constants";
 import { useInView } from "@/hooks/useInView";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
 
 const PANEL_ID = "use-case-tabs-panel";
@@ -32,7 +33,7 @@ const CARD_CONTROL =
  */
 export function UseCaseTabsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   // The first tab is shown from the start; its run waits until the screen is
   // on screen, and pauses while it is scrolled away.
   const { ref: panelRef, visible: panelInView } = useInView(0.35, "0px", false);

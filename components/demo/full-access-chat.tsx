@@ -8,10 +8,10 @@ import {
   Bash,
   Bolt,
   ChevronDown,
-  Codex,
   Edit,
   Glob,
   Goal,
+  Gpt,
   Grep,
   Plus,
   React as ReactFileIcon,
@@ -58,7 +58,7 @@ export const COMPOSER_ADD = <Plus className="size-3 shrink-0" />;
 const COMPOSER_CONTROLS = (
   <>
     <span className="flex shrink-0 items-center gap-1 text-[10px] text-primary-50">
-      <Codex className="size-3" />
+      <Gpt className="size-3" />
       <span>
         GPT 6.3 Astra <span className="text-primary-400">Medium</span>
       </span>

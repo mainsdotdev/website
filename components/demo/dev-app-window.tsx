@@ -7,7 +7,15 @@ import { CLAUDE_ICON, CODEX_ICON, DevChrome, WindowTitle, sidebarProjects } from
 import { PrFlowColumn, PrFlowDialog, PrFlowProvider, SessionPanelToggle } from "@/components/demo/pr-flow";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { SessionPanel } from "@/components/demo/session-panel";
-import { SplitPaneGroup, SplitProvider, SplitStage, SplitTray, type SplitPaneSpec } from "@/components/demo/split-panes";
+import {
+  SplitPaneGroup,
+  SplitProvider,
+  SplitStage,
+  SplitTourControl,
+  SplitTray,
+  type SplitPaneSpec,
+  type SplitTourStep,
+} from "@/components/demo/split-panes";
 import { MainsStroke, Page, TerminalPanel, Web } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
@@ -100,6 +108,15 @@ const SPLIT_PANES: SplitPaneSpec[] = [
   },
 ];
 
+const WORKSPACE_TOUR: readonly SplitTourStep[] = [
+  { pane: "browser", action: "restore", waitMs: 1800 },
+  { pane: "browser", action: "minimize", waitMs: 3600 },
+  { pane: "atlas", action: "restore", waitMs: 700 },
+  { pane: "claude", action: "minimize", waitMs: 650 },
+  { pane: "claude", action: "restore", waitMs: 4200 },
+  { pane: "atlas", action: "minimize", waitMs: 350 },
+];
+
 /** The size the mockup is drawn at; ScaleToFit fits it to the container. */
 const DESIGN_WIDTH = 1152;
 const DESIGN_HEIGHT = 684;
@@ -115,13 +132,37 @@ export function DevAppWindow({
   sessionPanel = false,
   designHeight = DESIGN_HEIGHT,
   autoplay = false,
+  tour = false,
+  tourSteps,
+  paused,
+  showTourControl = true,
+  startThreshold,
+  onTourComplete,
+  onVisitorInteract,
+  bare = false,
 }: {
   className?: string;
   /**
-   * Once loaded and in view, fold the Claude chat into the title bar and
-   * bring it back, to show the split's minimize. The hero's window only.
+   * Once loaded and in view, open the browser beside the chats and fold it
+   * back into the title bar.
    */
   autoplay?: boolean;
+  /** Show the browser and Atlas in sequence, then return to both chats. */
+  tour?: boolean;
+  /** Custom split-pane tour choreography when `tour` is enabled. */
+  tourSteps?: readonly SplitTourStep[];
+  /** Optional external pause state for multi-scene tours. */
+  paused?: boolean;
+  /** Render the Pause/Resume button under the window (default true when `tour` is set). */
+  showTourControl?: boolean;
+  /** Override intersection threshold required to begin autoplay. */
+  startThreshold?: number;
+  /** Called once after the final step of `tour` settles. */
+  onTourComplete?: () => void;
+  /** Called when the visitor directly manipulates panes or dividers. */
+  onVisitorInteract?: () => void;
+  /** Render only the inner window surface (caller provides `ScaleToFit`). */
+  bare?: boolean;
   /** Open the session panel on Create pull request, beside the chat. */
   sessionPanel?: boolean;
   /** 648 draws it at 16:9, to fill a video-shaped frame. */
@@ -148,7 +189,43 @@ export function DevAppWindow({
       </DevChrome>
     );
 
-  return (
+  const surface = (
+    <div className="relative h-full w-full bg-primary-950">
+      <div
+        role="group"
+        aria-label={
+          sessionPanel
+            ? "The Mains desktop app with the session panel open to create a pull request from a Codex chat"
+            : tour
+              ? "Mains desktop demo with parallel coding agents, browser preview, and Atlas release notes"
+              : "The Mains desktop app with a finished Codex chat and a running Claude Code chat side by side"
+        }
+        // `text-left` is load-bearing: the hero centers its column.
+        className="absolute inset-0 overflow-hidden text-left text-primary-200 select-none glass-outline"
+      >
+        {sessionPanel ? (
+          // The pull request flow: the panel's form grows into the dialog,
+          // which is drawn over the whole window from its root.
+          <PrFlowProvider>
+            {chrome(
+              <PrFlowColumn className={CONTENT_COLUMN} panel={<SessionPanel />}>
+                <div className="mx-auto flex min-h-0 w-full max-w-160 flex-1 flex-col">
+                  <FullAccessChat />
+                </div>
+              </PrFlowColumn>
+            )}
+            <PrFlowDialog />
+          </PrFlowProvider>
+        ) : (
+          chrome(<SplitStage className="mr-1 mb-1 flex-1" />)
+        )}
+      </div>
+    </div>
+  );
+
+  const frame = bare ? (
+    surface
+  ) : (
     <ScaleToFit
       designWidth={DESIGN_WIDTH}
       designHeight={designHeight}
@@ -156,39 +233,24 @@ export function DevAppWindow({
       // are too small to hit, and its scroll area would swallow page swipes.
       className={cn("pointer-events-none lg:pointer-events-auto", className)}
     >
-      <div className="relative h-full w-full bg-primary-950">
-        <div
-          role="group"
-          aria-label={
-            sessionPanel
-              ? "The Mains desktop app with the session panel open to create a pull request from a Codex chat"
-              : "The Mains desktop app with a finished Codex chat and a running Claude Code chat side by side"
-          }
-          // `text-left` is load-bearing: the hero centers its column.
-          className="absolute inset-0 overflow-hidden text-left text-primary-200 select-none glass-outline"
-        >
-          {sessionPanel ? (
-            // The pull request flow: the panel's form grows into the dialog,
-            // which is drawn over the whole window from its root.
-            <PrFlowProvider>
-              {chrome(
-                <PrFlowColumn className={CONTENT_COLUMN} panel={<SessionPanel />}>
-                  <div className="mx-auto flex min-h-0 w-full max-w-160 flex-1 flex-col">
-                    <FullAccessChat />
-                  </div>
-                </PrFlowColumn>
-              )}
-              <PrFlowDialog />
-            </PrFlowProvider>
-          ) : (
-            // Two chats open; the browser tab and the Atlas page wait in the
-            // title bar until a click pours them back out.
-            <SplitProvider panes={SPLIT_PANES} initialVisible={["codex", "claude"]} autoplay={autoplay ? "browser" : undefined}>
-              {chrome(<SplitStage className="mr-1 mb-1 flex-1" />)}
-            </SplitProvider>
-          )}
-        </div>
-      </div>
+      {surface}
     </ScaleToFit>
+  );
+
+  if (sessionPanel) return frame;
+
+  return (
+    <SplitProvider
+      panes={SPLIT_PANES}
+      initialVisible={["codex", "claude"]}
+      autoplay={tour ? (tourSteps ?? WORKSPACE_TOUR) : autoplay ? "browser" : undefined}
+      paused={paused}
+      startThreshold={startThreshold}
+      onTourComplete={onTourComplete}
+      onVisitorInteract={onVisitorInteract}
+    >
+      {frame}
+      {tour && showTourControl && <SplitTourControl />}
+    </SplitProvider>
   );
 }

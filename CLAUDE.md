@@ -23,7 +23,7 @@ Mains landing page — a Next.js 16 marketing site for an AI coding agent deskto
 
 **Blog/Content system:** File-based MDX in `content/` directory. `lib/posts.ts` reads files with `gray-matter` for frontmatter and `next-mdx-remote/rsc` renders them server-side. Blog posts use `generateStaticParams` for static generation. The `Post` type is in `lib/types.ts` (separate from `lib/posts.ts` to avoid pulling `fs` into client bundles).
 
-**Sections architecture:** Pages are composed of section components in `components/sections/`. Each section is self-contained with its own animations. The home page (developer-focused) lays its `dev-*` sections out on the blueprint grid from `components/blueprint.tsx`; `/work` (everyday) uses the original hero, use-cases and related sections.
+**Sections architecture:** Pages are composed of section components in `components/sections/`. Each section is self-contained with its own animations. The home page covers both coding and everyday work. Two earlier pages are kept for their sections, unlinked and `noindex`: `/developers` (the former home page) lays its `dev-*` sections out on the blueprint grid from `components/blueprint.tsx`, and `/work` (everyday) uses the original hero, use-cases and related sections.
 
 **Demo components:** Interactive UI mockups in `components/demo/` (app-window, workspace-list, file-explorer, issues-list) used inside section components to showcase the product.
 

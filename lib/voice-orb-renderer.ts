@@ -1,14 +1,14 @@
 /**
- * The desktop app's voice orb, in all three of its styles.
+ * The apps' voice orb: the desktop app's three styles, and the iPhone app's Water.
  *
- * Ported from the app's `features/workspace/lib/voice-orb-renderer.ts`: the
- * same fragment shader, so the site draws exactly what a Mains voice chat
- * draws. One small shader, no textures, simulation buffers or dependencies;
+ * Ported from the desktop app's `features/workspace/lib/voice-orb-renderer.ts`
+ * and the iPhone app's `VoiceWater.metal`: the same fragment shaders, so the
+ * site draws exactly what a Mains voice chat draws. One small shader, no textures, simulation buffers or dependencies;
  * the style is a uniform, so switching it never replaces the shader.
  */
 
-/** The orb's looks, as Settings › Codex › Voice offers them. */
-export type VoiceOrbStyle = "cloud" | "sphere" | "aurora";
+/** The orb's looks, as Settings › Codex › Voice offers them. Water is only in the iPhone app. */
+export type VoiceOrbStyle = "cloud" | "sphere" | "aurora" | "water";
 
 export interface VoiceOrbLevels {
   readonly input: number;
@@ -17,6 +17,9 @@ export interface VoiceOrbLevels {
 
 type OrbColor = readonly [number, number, number];
 export type VoiceOrbPalette = readonly [OrbColor, OrbColor, OrbColor, OrbColor, OrbColor];
+
+/** The shader's `u_style` for each look. */
+const ORB_STYLE_ID: Record<VoiceOrbStyle, number> = { cloud: 0, sphere: 1, aurora: 2, water: 3 };
 
 const VERTEX_SHADER = `
   attribute vec2 a_position;
@@ -185,14 +188,88 @@ const FRAGMENT_SHADER = `
     return clamp(color, 0.0, 1.0);
   }
 
+  float square(float x) { return x * x; }
+
+  // Analytic waves: a moving normal without a texture or a ray marcher.
+  vec3 waterSlope(vec3 p) {
+    vec3 a = vec3(0.81, 0.44, 0.38);
+    vec3 b = vec3(-0.36, 0.86, 0.35);
+    vec3 c = vec3(0.28, -0.52, 0.81);
+    vec3 d = vec3(0.69, 0.23, -0.68);
+    vec4 phase = vec4(dot(p, a) * 7.0, dot(p, b) * 10.5, dot(p, c) * 16.0, dot(p, d) * 24.0)
+      + u_flow * vec4(0.53, -0.41, 0.32, -0.24);
+    vec4 slope = cos(phase) * vec4(0.56, 0.42, 0.29, 0.17);
+    return a * slope.x + b * slope.y + c * slope.z + d * slope.w;
+  }
+
+  // The bright studio the water reflects and refracts.
+  vec3 waterStudio(vec3 direction) {
+    float horizon = exp(-square((direction.y - 0.05) * 2.8));
+    vec3 color = mix(vec3(0.60, 0.79, 0.86) * 0.78, vec3(0.90, 0.97, 1.0), horizon * 0.72);
+    float window = exp(-square((direction.x + 0.45) * 3.7) - square((direction.y - 0.58) * 6.0));
+    float strip = exp(-square((direction.x - 0.68) * 10.0)) * smoothstep(-0.5, 0.8, direction.y);
+    float softbox = pow(clamp(dot(direction, normalize(vec3(0.65, -0.38, 0.66))), 0.0, 1.0), 14.0);
+    float lower = pow(clamp(dot(direction, normalize(vec3(-0.55, -0.65, 0.35))), 0.0, 1.0), 19.0);
+    return color + vec3(1.0, 1.04, 1.10) * (window * 2.1 + strip * 0.7 + softbox * 1.3 + lower * 1.1);
+  }
+
+  // Speech swells and bends the outline, which always stays inside the canvas.
+  float waterRadius(vec2 p, float energy) {
+    float angle = atan(-p.y, p.x);
+    return 0.89 + energy * 0.024 + (0.010 + energy * 0.032)
+      * (sin(angle * 3.0 + u_flow * 0.66) + sin(angle * 5.0 - u_flow * 0.43) * 0.40);
+  }
+
+  vec3 waterColor(vec2 p, float energy) {
+    float depth = sqrt(max(0.0, 1.0 - dot(p, p)));
+    vec3 sphere = vec3(p, depth);
+    vec3 wave = waterSlope(sphere);
+    // The microphone sends ripples across the surface; the agent, a broader swell.
+    wave += vec3(0.0, 1.0, 0.0) * cos(sphere.y * 12.0 - u_flow * 1.3) * u_voice.x * 0.24;
+    wave += vec3(0.8, -0.5, 0.0) * cos(dot(p, vec2(0.8, -0.5)) * 7.0 + u_flow * 0.9) * u_voice.y * 0.28;
+    vec3 tangent = wave - sphere * dot(wave, sphere);
+    vec3 normal = normalize(sphere - tangent * (0.48 + energy * 0.45));
+    vec3 ray = vec3(0.0, 0.0, -1.0);
+    vec3 refraction = refract(ray, normal, 1.0 / 1.333);
+    float fresnel = 0.028 + 0.972 * pow(1.0 - clamp(normal.z, 0.0, 1.0), 5.0);
+
+    vec3 reflected = waterStudio(reflect(ray, normal));
+    vec3 transmitted = waterStudio(refraction * vec3(1.0, -1.0, 1.0));
+    vec3 absorption = exp(-vec3(0.65, 0.23, 0.07) * depth);
+    vec3 color = vec3(0.50, 0.76, 0.84) * 0.24 + transmitted * absorption * 0.76;
+
+    // Caustic bands bend with the moving normal, so they sit inside the drop.
+    vec2 bend = p * 3.6 + normal.xy * 1.7;
+    float causticA = sin(bend.x * 3.1 + sin(bend.y * 2.2 + u_flow * 0.31));
+    float causticB = sin(bend.y * 3.7 - cos(bend.x * 2.6 - u_flow * 0.24));
+    float caustic = pow(clamp(1.0 - abs(causticA + causticB) * 0.72, 0.0, 1.0), 9.0) * smoothstep(0.05, 0.50, depth);
+    color += vec3(0.25, 0.71, 0.92) * caustic * (0.05 + energy * 0.14);
+    color = mix(color, reflected, 0.48 + fresnel * 0.47);
+
+    float rim = pow(1.0 - depth, 3.0);
+    color += vec3(0.24, 0.86, 0.98) * rim * (0.38 + clamp(-sphere.y, 0.0, 1.0) * 0.45);
+    float key = clamp(dot(normal, normalize(vec3(-0.50, 0.72, 1.3))), 0.0, 1.0);
+    color += vec3(0.90, 0.98, 1.0) * (pow(key, 110.0) + pow(key, 13.0) * 0.16);
+    color *= 0.88 + depth * 0.12;
+    color = color / (1.0 + color * 0.22);
+    // Map the shaded water to the chosen palette, keeping its bright reflections.
+    float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
+    color = mix(u_deep, u_soft, smoothstep(0.32, 0.74, luminance));
+    return mix(color, u_light, smoothstep(0.68, 1.0, luminance));
+  }
+
   void main() {
     vec2 p = v_position;
     float energy = max(u_voice.x, u_voice.y);
+    float radius = 1.0;
     vec3 color;
-    if (u_style > 1.5) color = auroraColor(p, energy);
+    if (u_style > 2.5) {
+      radius = waterRadius(p, energy);
+      color = waterColor(p / radius, energy);
+    } else if (u_style > 1.5) color = auroraColor(p, energy);
     else if (u_style > 0.5) color = sphereColor(p, energy);
     else color = cloudColor(p, energy);
-    float alpha = 1.0 - smoothstep(1.0 - u_edge, 1.0, length(p));
+    float alpha = 1.0 - smoothstep(radius - u_edge, radius, length(p));
     gl_FragColor = vec4(color, alpha);
   }
 `;
@@ -275,7 +352,7 @@ export function createVoiceOrbRenderer(canvas: HTMLCanvasElement, palette: Voice
   function setStyle(next: VoiceOrbStyle) {
     if (disposed) return;
     gl!.useProgram(program);
-    gl!.uniform1f(orbStyle, next === "aurora" ? 2 : next === "sphere" ? 1 : 0);
+    gl!.uniform1f(orbStyle, ORB_STYLE_ID[next]);
   }
   setPalette(palette);
   setStyle(style);

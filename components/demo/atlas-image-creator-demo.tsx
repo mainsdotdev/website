@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ArrowUp, Bolt, ChevronDown, Codex, Gallery, Plus, Web } from "@/components/icons";
+import { ArrowUp, Bolt, ChevronDown, Gallery, Gpt, Plus, Web } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { ATLAS_IMAGE_TEMPLATES } from "./atlas-image-templates";
 import { ChromeTitleBar, WindowTitle } from "./dev-window-chrome";
@@ -52,7 +52,7 @@ export function AtlasImageCreatorDemo() {
                     <Plus className="size-3.5" />
                   </button>
                   <span className="flex items-center gap-1.5 text-[10px]">
-                    <Codex className="size-3.5" />
+                    <Gpt className="size-3.5" />
                     GPT 6.3 Astra <span className="text-primary-400">Extra High</span>
                     <ChevronDown className="size-2.5 text-primary-500" />
                   </span>

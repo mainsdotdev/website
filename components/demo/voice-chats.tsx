@@ -9,7 +9,7 @@ import {
   ChevronDown,
   Clipboard,
   Clock,
-  Codex,
+  Gpt,
   Document,
   Fork,
   Microphone,
@@ -62,7 +62,7 @@ function DelegatedChat({ chat, status }: { chat: ChatTabId; status: string }) {
 
   return (
     <div className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 glass-card">
-      <Codex className="size-4 shrink-0 text-primary-100" />
+      <Gpt className="size-4 shrink-0 text-primary-100" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-[10px] font-medium text-primary-50">{title}</div>
         <div className="text-[9px] text-primary-400">{status}</div>
@@ -88,7 +88,7 @@ export function TurnMeta({ duration }: { duration: string }) {
 const VOICE_CHAT_CONTROLS = (
   <>
     <span className="flex items-center gap-1 text-[10px]">
-      <Codex className="size-3" />
+      <Gpt className="size-3" />
       <span className="text-primary-50">GPT 6.3 Astra</span>
       <span className="text-primary-400">Medium</span>
       <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />

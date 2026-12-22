@@ -1,6 +1,6 @@
 import { ChatRow, ProjectRow, SidebarHeader } from "@/components/demo/dev-window-chrome";
 import { WORK_PROJECTS } from "@/components/demo/work-projects";
-import { Codex, Edit, Plus } from "@/components/icons";
+import { Edit, Gpt, Plus } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 export type WorkSidebarChat = { id: string; title: string; icon?: React.ReactNode; age?: string; running?: boolean };
 
-const CODEX_ICON = <Codex className="size-3 shrink-0 text-primary-100" />;
+const CODEX_ICON = <Gpt className="size-3 shrink-0 text-primary-100" />;
 
 function WorkChat({
   chat,

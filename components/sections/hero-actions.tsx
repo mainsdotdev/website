@@ -64,9 +64,15 @@ function CompanionNote({ platform }: { platform?: Platform }) {
   );
 }
 
-/** Prefer the store listing once released; offer the public beta until then. */
+/**
+ * Prefer the store listing once released; until then, offer the public beta
+ * only on an iPhone or iPad, where TestFlight can open it.
+ */
 export function IPhoneDownloadButton({ className }: { className?: string }) {
+  const { isIOS } = usePlatformDetection();
+
   if (MAINS_APP_STORE_URL) return <AppStoreButton />;
+  if (!isIOS) return null;
 
   return (
     <ShortcutPillButton

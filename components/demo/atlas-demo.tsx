@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { Shine, SquareSpinner } from "@/components/demo/spinners";
 import { WindowTitle } from "@/components/demo/dev-window-chrome";
@@ -35,6 +35,7 @@ import {
   Web,
 } from "@/components/icons";
 import { useInView } from "@/hooks/useInView";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -472,9 +473,11 @@ function PageView({ t, reducedMotion }: { t: number; reducedMotion: boolean }) {
 function Message({
   children,
   text,
+  playbackRate = PLAYBACK_RATE,
 }: {
   children?: React.ReactNode;
   text: string;
+  playbackRate?: number;
 }) {
   return (
     <p className="text-[10px] leading-4.25 text-primary-100">
@@ -484,8 +487,8 @@ function Message({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{
-            duration: 0.2 / PLAYBACK_RATE,
-            delay: (index * 0.022) / PLAYBACK_RATE,
+            duration: 0.2 / playbackRate,
+            delay: (index * 0.022) / playbackRate,
           }}
         >
           {word}{" "}
@@ -588,7 +591,7 @@ function GeneratedImage({ ready }: { ready: boolean }) {
   );
 }
 
-function Transcript({ t }: { t: number }) {
+function Transcript({ t, playbackRate }: { t: number; playbackRate: number }) {
   const done = t >= DONE;
   const arrived = ENTRIES_AT.filter((at) => t >= at).length;
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -623,22 +626,25 @@ function Transcript({ t }: { t: number }) {
               {MESSAGE_COUNT} messages · {TOOL_COUNT} tool calls
               <ArrowUp className="size-2.5 rotate-90" />
             </motion.div>
-            <Message text="Created">
+            <Message text="Created" playbackRate={playbackRate}>
               <Link>{PAGE_TITLE}</Link>{" "}
               <motion.span
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 0.1 }}
+                transition={{ delay: 0.1 / playbackRate }}
               >
                 with an example, the main approaches and their tradeoffs, design
                 principles, and source links.
               </motion.span>
             </Message>
-            <Message text="I generated a cover to match and gave it an icon. The content is saved and verified." />
+            <Message
+              text="I generated a cover to match and gave it an icon. The content is saved and verified."
+              playbackRate={playbackRate}
+            />
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
+              transition={{ delay: 0.6 / playbackRate }}
               className="flex items-center gap-1.5 text-[9px] text-primary-500"
             >
               {RUN_TIME}
@@ -649,7 +655,7 @@ function Transcript({ t }: { t: number }) {
         ) : (
           ENTRIES.slice(0, arrived).map((entry, index) =>
             entry.kind === "message" ? (
-              <Message key={index} text={entry.text} />
+              <Message key={index} text={entry.text} playbackRate={playbackRate} />
             ) : entry.tool === GENERATE_IMAGE ? (
               <div key={index} className="flex flex-col gap-2">
                 <ToolRow {...entry} active={index === arrived - 1} />
@@ -739,6 +745,7 @@ const SPRING = {
 
 function FloatingChat({
   t,
+  playbackRate,
   mode,
   fromInput,
   onMinimize,
@@ -746,6 +753,7 @@ function FloatingChat({
   reducedMotion,
 }: {
   t: number;
+  playbackRate: number;
   mode: ChatMode;
   /** Opening from the bar grows the card straight up; to and from the button springs. */
   fromInput: boolean;
@@ -841,7 +849,7 @@ function FloatingChat({
           </span>
           <Ellipsis className="mr-1 size-3 shrink-0 text-primary-400" />
         </div>
-        {t >= SEND && <Transcript t={t} />}
+        {t >= SEND && <Transcript t={t} playbackRate={playbackRate} />}
       </motion.div>
 
       {/* The composer, always at the bottom: the whole surface while it's a bar. */}
@@ -968,6 +976,86 @@ const DESIGN_WIDTH = 1152;
 const DESIGN_HEIGHT = 648;
 
 /**
+ * The inner Atlas window surface (without `ScaleToFit`), reusable inside a
+ * multi-scene hero tour with a faster `playbackRate`.
+ */
+export function AtlasWindow({
+  shown = true,
+  playbackRate = PLAYBACK_RATE,
+  reducedMotion = false,
+  onComplete,
+}: {
+  shown?: boolean;
+  playbackRate?: number;
+  reducedMotion?: boolean;
+  onComplete?: () => void;
+}) {
+  const [t, setT] = useState(0);
+  const elapsed = useRef(0);
+  const completed = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  });
+  // The visitor's choice, once they make one; until then the chat follows the run.
+  const [chosen, setChosen] = useState<"details" | "icon" | null>(null);
+
+  const running = shown && !reducedMotion;
+  useEffect(() => {
+    if (!running || elapsed.current > END) return;
+    const base = elapsed.current;
+    const start = performance.now();
+    const clock = setInterval(() => {
+      elapsed.current = base + (performance.now() - start) * playbackRate;
+      setT(elapsed.current);
+      if (elapsed.current > END) {
+        clearInterval(clock);
+        if (!completed.current) {
+          completed.current = true;
+          onCompleteRef.current?.();
+        }
+      }
+    }, 40);
+    return () => clearInterval(clock);
+  }, [running, playbackRate]);
+
+  const at = reducedMotion ? END : t;
+  const title = at >= SAVED ? PAGE_TITLE : FIRST_TITLE;
+  const dressed = at >= DRESSED;
+  const mode: ChatMode = at < SEND ? "input" : (chosen ?? "details");
+
+  return (
+    <WindowFrame
+      title={
+        <WindowTitle icon={<PageIcon dressed={dressed} className="size-3 shrink-0 text-primary-200" />}>
+          {title}
+        </WindowTitle>
+      }
+      actions={
+        <span className="flex items-center gap-2.5 text-primary-300">
+          <Star className="size-3.5" />
+          <Ellipsis className="size-3.5" />
+          <Close className="size-3" />
+        </span>
+      }
+      activeLabel="Atlas"
+      sidebar={<AtlasSidebar title={title} dressed={dressed} />}
+    >
+      <PageView t={at} reducedMotion={reducedMotion} />
+      <FloatingChat
+        t={at}
+        playbackRate={playbackRate}
+        mode={mode}
+        fromInput={chosen === null}
+        onMinimize={() => setChosen("icon")}
+        onShow={() => setChosen("details")}
+        reducedMotion={reducedMotion}
+      />
+    </WindowFrame>
+  );
+}
+
+/**
  * The run, played once: its clock advances only while the window is in view,
  * so it waits for the visitor and pauses when scrolled away.
  */
@@ -978,64 +1066,16 @@ function Run({
   shown: boolean;
   reducedMotion: boolean;
 }) {
-  const [t, setT] = useState(0);
-  const elapsed = useRef(0);
-  // The visitor's choice, once they make one; until then the chat follows the run.
-  const [chosen, setChosen] = useState<"details" | "icon" | null>(null);
-
-  const running = shown && !reducedMotion;
-  useEffect(() => {
-    if (!running || elapsed.current > END) return;
-    const base = elapsed.current;
-    const start = performance.now();
-    const clock = setInterval(() => {
-      elapsed.current = base + (performance.now() - start) * PLAYBACK_RATE;
-      setT(elapsed.current);
-      if (elapsed.current > END) clearInterval(clock);
-    }, 40);
-    return () => clearInterval(clock);
-  }, [running]);
-
-  const at = reducedMotion ? END : t;
-  const title = at >= SAVED ? PAGE_TITLE : FIRST_TITLE;
-  const dressed = at >= DRESSED;
-  const mode: ChatMode = at < SEND ? "input" : (chosen ?? "details");
-
   return (
     <ScaleToFit designWidth={DESIGN_WIDTH} designHeight={DESIGN_HEIGHT}>
-      <WindowFrame
-        title={
-          <WindowTitle icon={<PageIcon dressed={dressed} className="size-3 shrink-0 text-primary-200" />}>
-            {title}
-          </WindowTitle>
-        }
-        actions={
-          <span className="flex items-center gap-2.5 text-primary-300">
-            <Star className="size-3.5" />
-            <Ellipsis className="size-3.5" />
-            <Close className="size-3" />
-          </span>
-        }
-        activeLabel="Atlas"
-        sidebar={<AtlasSidebar title={title} dressed={dressed} />}
-      >
-        <PageView t={at} reducedMotion={reducedMotion} />
-        <FloatingChat
-          t={at}
-          mode={mode}
-          fromInput={chosen === null}
-          onMinimize={() => setChosen("icon")}
-          onShow={() => setChosen("details")}
-          reducedMotion={reducedMotion}
-        />
-      </WindowFrame>
+      <AtlasWindow shown={shown} reducedMotion={reducedMotion} />
     </ScaleToFit>
   );
 }
 
 /** Atlas with a page and its chat; plays once in view, and the chat can be minimized. */
 export function AtlasDemo({ className }: { className?: string }) {
-  const reducedMotion = useReducedMotion() ?? false;
+  const reducedMotion = usePrefersReducedMotion();
   const { ref, visible } = useInView(0.35, "0px", false);
   return (
     <div

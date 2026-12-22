@@ -2,7 +2,7 @@
 
 import { DevChrome, WindowTitle } from "@/components/demo/dev-window-chrome";
 import { WorkSidebarPanel } from "@/components/demo/work-sidebar";
-import { Codex } from "@/components/icons";
+import { Gpt } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 export { WORK_PROJECTS } from "@/components/demo/work-projects";
@@ -68,7 +68,7 @@ export function WorkWindow({
 }) {
   return (
     <WindowFrame
-      title={<WindowTitle icon={<Codex className="size-3 shrink-0 text-primary-200" />}>{tabTitle}</WindowTitle>}
+      title={<WindowTitle icon={<Gpt className="size-3 shrink-0 text-primary-200" />}>{tabTitle}</WindowTitle>}
       sidebar={
         <WorkSidebarPanel
           recents={recents.map((title) => ({ id: title, title, age: title === tabTitle ? "now" : undefined }))}

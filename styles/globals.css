@@ -351,6 +351,22 @@ canvas:hover {
       var(--color-voice-orb-deep);
   }
 
+  /* The iPhone app's Water style on its Blue palette. The plain drop behind it
+     is smaller than the shader's outline ever gets, so it only shows until the
+     first frame or without WebGL. */
+  .voice-orb[data-orb-style="water"] {
+    --color-voice-orb-deep: #245cdd;
+    --color-voice-orb-soft: #9abbfc;
+    --color-voice-orb-light: #f1f6ff;
+    background: radial-gradient(
+      circle closest-side,
+      color-mix(in srgb, var(--color-voice-orb-deep) 45%, var(--color-voice-orb-soft)),
+      var(--color-voice-orb-soft) 76%,
+      var(--color-voice-orb-light) 84%,
+      transparent 85%
+    );
+  }
+
   /* A browser mockup's page screenshot, one per theme. The hidden one is a
      lazy image that is never rendered, so it is never fetched either. */
   :root[data-theme="light"] .browser-page-dark,
@@ -366,6 +382,10 @@ canvas:hover {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23g)'/%3E%3C/svg%3E") repeat;
     opacity: 0.2;
     mix-blend-mode: soft-light;
+  }
+
+  .voice-orb[data-orb-style="water"]::before {
+    content: none;
   }
 
   .image-generation-dot {
@@ -1210,5 +1230,91 @@ canvas:hover {
 
   &::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/*
+ * Surface — the landing page's card, after Raycast's bento cards: almost no
+ * fill, and a hairline border lit at two corners that fades along the sides.
+ * On hover a light follows the pointer (`Surface` in components/surface.tsx
+ * writes its position), warming the fill and the nearest stretch of border.
+ * `--surface-tint` washes the top of the card in a color of its own.
+ */
+@property --surface-spot {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Registered so a card's light eases from one color to the next. */
+@property --surface-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@utility surface {
+  position: relative;
+  isolation: isolate;
+  background: color-mix(in oklab, var(--color-primary-50) 2.5%, transparent);
+  transition:
+    --surface-spot 0.5s ease,
+    --surface-tint 0.9s ease;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        16rem circle at var(--surface-x, 50%) var(--surface-y, 0%),
+        color-mix(in oklab, var(--color-primary-50) calc(var(--surface-spot) * 55%), transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--color-primary-50) 13%, transparent),
+        color-mix(in oklab, var(--color-primary-50) 5%, transparent) 38%,
+        color-mix(in oklab, var(--color-primary-50) 5%, transparent) 62%,
+        color-mix(in oklab, var(--color-primary-50) 10%, transparent)
+      );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        26rem circle at var(--surface-x, 50%) var(--surface-y, 0%),
+        color-mix(in oklab, var(--color-primary-50) calc(var(--surface-spot) * 7%), transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        90% 70% at 50% 0%,
+        color-mix(in oklab, var(--surface-tint) 16%, transparent),
+        transparent 75%
+      );
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      --surface-spot: 1;
+    }
   }
 }

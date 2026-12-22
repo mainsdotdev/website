@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { Close, Drag, Minus } from "@/components/icons";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 
 /**
@@ -29,6 +29,23 @@ export type SplitPaneSpec = {
   content: React.ReactNode;
 };
 
+export type SplitTourStep =
+  | {
+      pane: string;
+      action: "restore" | "minimize";
+      /** Time to leave the current layout on screen before this step. */
+      waitMs: number;
+    }
+  | {
+      action: "resize";
+      /** Target relative weights for visible panes. */
+      weights: Record<string, number>;
+      /** Time to leave the current layout on screen before resizing. */
+      waitMs: number;
+      /** How long the resize transition runs. */
+      durationMs?: number;
+    };
+
 /** The app's `GAP` between panes and its pane capacity. */
 const GAP = 5;
 const CAPACITY = 3;
@@ -41,7 +58,10 @@ const AUTOPLAY_PAUSE_MS = 1800;
 
 /** `animateGenie`'s duration, and the split's track motion. */
 const GENIE_MS = 480;
+const DEFAULT_RESIZE_MS = 520;
 const TRACK_TRANSITION = "left 360ms cubic-bezier(.22,.8,.24,1), width 360ms cubic-bezier(.22,.8,.24,1)";
+const resizeTransition = (ms: number) =>
+  `left ${ms}ms cubic-bezier(.22,.8,.24,1), width ${ms}ms cubic-bezier(.22,.8,.24,1)`;
 
 type Rect = { left: number; top: number; width: number; height: number };
 type Motion = { id: string; restore: boolean; pane?: Rect; tile?: Rect };
@@ -55,6 +75,12 @@ type SplitState = {
   motions: Motion[];
   /** Where each minimized pane last stood, so it keeps its layout while away. */
   parked: Record<string, Rect>;
+  /** Relative share of the row for each pane, starting from `pane.weight`. */
+  weights: Record<string, number>;
+  /** Active programmatic resize duration (highlights the divider while running). */
+  resizeMs: number | null;
+  /** True while the visitor drags a divider handle. */
+  dragging: boolean;
 };
 
 type SplitContextValue = {
@@ -64,9 +90,11 @@ type SplitContextValue = {
   minimize: (id: string) => void;
   restore: (id: string) => void;
   focus: (id: string) => void;
+  startDrag: (leftId: string, rightId: string, startX: number) => void;
   stageRef: React.RefObject<HTMLDivElement | null>;
   paneRefs: React.RefObject<Map<string, HTMLElement>>;
   tileRefs: React.RefObject<Map<string, HTMLElement>>;
+  tourControl?: { paused: boolean; toggle: () => void };
 };
 
 const SplitContext = createContext<SplitContextValue | null>(null);
@@ -168,17 +196,28 @@ export function SplitProvider({
   panes,
   initialVisible,
   autoplay,
+  paused: externalPaused,
+  onTourComplete,
+  onVisitorInteract,
+  startThreshold,
   children,
 }: {
   panes: SplitPaneSpec[];
   /** Visible panes, left to right; the first is focused. */
   initialVisible: string[];
   /**
-   * A minimized pane to restore and minimize once, by itself, after the window has
-   * loaded and come into view. Skipped once the visitor touches the split,
-   * and under reduced motion.
+   * A single pane to restore and minimize, or a sequence of pane transitions.
+   * Runs once while the window is visible and the visitor hasn't taken over.
    */
-  autoplay?: string;
+  autoplay?: string | readonly SplitTourStep[];
+  /** Optional external pause state (e.g. when wrapped by a multi-scene tour). */
+  paused?: boolean;
+  /** Called once after the final autoplay step finishes settling. */
+  onTourComplete?: () => void;
+  /** Called when the visitor directly manipulates panes/dividers during a tour. */
+  onVisitorInteract?: () => void;
+  /** Override intersection ratio required to start autoplay. */
+  startThreshold?: number;
   children: React.ReactNode;
 }) {
   const [state, setState] = useState<SplitState>(() => ({
@@ -187,12 +226,35 @@ export function SplitProvider({
     recent: [...initialVisible].reverse(),
     motions: [],
     parked: {},
+    weights: Object.fromEntries(panes.map((pane) => [pane.id, pane.weight])),
+    resizeMs: null,
+    dragging: false,
   }));
   const stageRef = useRef<HTMLDivElement>(null);
   const paneRefs = useRef(new Map<string, HTMLElement>());
   const tileRefs = useRef(new Map<string, HTMLElement>());
   const started = useRef(new Set<string>());
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const isTour = autoplay !== undefined && typeof autoplay !== "string";
+  const [internalPaused, setInternalPaused] = useState(false);
+  const tourPaused = externalPaused ?? internalPaused;
+  const [tourFinished, setTourFinished] = useState(false);
+  const nextStep = useRef(0);
+  const resizeResetTimer = useRef<number | undefined>(undefined);
+  const completeTimer = useRef<number | undefined>(undefined);
+  const onTourCompleteRef = useRef(onTourComplete);
+  const onVisitorInteractRef = useRef(onVisitorInteract);
+  useEffect(() => {
+    onTourCompleteRef.current = onTourComplete;
+    onVisitorInteractRef.current = onVisitorInteract;
+  });
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(resizeResetTimer.current);
+      window.clearTimeout(completeTimer.current);
+    };
+  }, []);
 
   const busy = (id: string) => state.motions.some((motion) => motion.id === id);
 
@@ -201,6 +263,7 @@ export function SplitProvider({
     const element = paneRefs.current.get(id);
     const pane = element ? paneRect(element) : undefined;
     return {
+      ...current,
       visible: current.visible.filter((item) => item !== id),
       minimized: [...current.minimized, id],
       recent: current.recent.filter((item) => item !== id),
@@ -240,6 +303,18 @@ export function SplitProvider({
         ? current
         : { ...current, recent: [...current.recent.filter((item) => item !== id), id] }
     );
+  }, []);
+
+  const applyResize = useCallback((weights: Record<string, number>, durationMs = DEFAULT_RESIZE_MS) => {
+    setState((current) => ({
+      ...current,
+      weights: { ...current.weights, ...weights },
+      resizeMs: durationMs,
+    }));
+    window.clearTimeout(resizeResetTimer.current);
+    resizeResetTimer.current = window.setTimeout(() => {
+      setState((current) => ({ ...current, resizeMs: null }));
+    }, durationMs + 60);
   }, []);
 
   // Start each genie once its pane and thumbnail are laid out: a leaving
@@ -282,25 +357,53 @@ export function SplitProvider({
 
   // The tour reads the latest actions through a ref, since it runs from
   // timers set before the state it acts on.
-  const actions = useRef({ minimize, restore });
+  const actions = useRef({ minimize, restore, applyResize });
   const visitorActed = useRef(false);
   useEffect(() => {
-    actions.current = { minimize, restore };
+    actions.current = { minimize, restore, applyResize };
   });
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!autoplay || reducedMotion || !stage) return;
-    const timers: number[] = [];
-    const later = (ms: number, run: () => void) => timers.push(window.setTimeout(run, ms));
-    const play = () =>
-      later(AUTOPLAY_START_MS, () => {
-        if (visitorActed.current) return;
-        actions.current.restore(autoplay);
-        later(GENIE_MS + AUTOPLAY_PAUSE_MS, () => {
-          if (!visitorActed.current) actions.current.minimize(autoplay);
-        });
-      });
+    if (!autoplay || reducedMotion || !stage || tourPaused || tourFinished) return;
+    const steps: readonly SplitTourStep[] = typeof autoplay === "string"
+      ? [
+          { pane: autoplay, action: "restore", waitMs: AUTOPLAY_START_MS },
+          { pane: autoplay, action: "minimize", waitMs: AUTOPLAY_PAUSE_MS },
+        ]
+      : autoplay;
+    const threshold = startThreshold ?? (isTour ? 0.45 : 0.6);
+    let onScreen = false;
+    let timer: number | undefined;
+    let prevDuration = 0;
+    const sync = () => {
+      window.clearTimeout(timer);
+      const index = nextStep.current;
+      const step = steps[index];
+      if (!step || !onScreen || document.hidden || visitorActed.current) return;
+      timer = window.setTimeout(() => {
+        if (document.hidden || visitorActed.current) return;
+        let stepDuration: number;
+        if (step.action === "resize") {
+          stepDuration = step.durationMs ?? DEFAULT_RESIZE_MS;
+          actions.current.applyResize(step.weights, stepDuration);
+        } else {
+          stepDuration = GENIE_MS;
+          actions.current[step.action](step.pane);
+        }
+        prevDuration = stepDuration;
+        nextStep.current++;
+        if (nextStep.current === steps.length && isTour) {
+          completeTimer.current = window.setTimeout(() => {
+            if (visitorActed.current) return;
+            setTourFinished(true);
+            onTourCompleteRef.current?.();
+          }, stepDuration + 550);
+        } else {
+          sync();
+        }
+      }, step.waitMs + (index === 0 ? 0 : prevDuration));
+    };
 
     // Wait for the page to finish loading, then for the window to be mostly
     // on screen, so the hero's entrance has played before the tour starts.
@@ -308,33 +411,78 @@ export function SplitProvider({
     const watch = () => {
       observer = new IntersectionObserver(
         ([entry]) => {
-          if (!entry.isIntersecting) return;
-          observer?.disconnect();
-          play();
+          onScreen = entry.isIntersecting && entry.intersectionRatio >= threshold;
+          sync();
         },
-        { threshold: 0.6 }
+        { threshold }
       );
       observer.observe(stage);
     };
     if (document.readyState === "complete") watch();
     else window.addEventListener("load", watch, { once: true });
+    document.addEventListener("visibilitychange", sync);
 
     return () => {
       window.removeEventListener("load", watch);
+      document.removeEventListener("visibilitychange", sync);
       observer?.disconnect();
-      timers.forEach((timer) => window.clearTimeout(timer));
+      window.clearTimeout(timer);
     };
-  }, [autoplay, reducedMotion]);
+  }, [autoplay, isTour, reducedMotion, startThreshold, tourPaused, tourFinished]);
 
   // What the visitor does by hand ends the tour.
-  const minimizeByVisitor = (id: string) => {
+  const stopAutoplay = () => {
     visitorActed.current = true;
+    window.clearTimeout(completeTimer.current);
+    if (isTour) setTourFinished(true);
+    onVisitorInteractRef.current?.();
+  };
+  const minimizeByVisitor = (id: string) => {
+    stopAutoplay();
     minimize(id);
   };
   const restoreByVisitor = (id: string) => {
-    visitorActed.current = true;
+    stopAutoplay();
     restore(id);
   };
+
+  const startDrag = useCallback((leftId: string, rightId: string, startX: number) => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    stopAutoplay();
+    const stageBox = stage.getBoundingClientRect();
+    const scale = stageBox.width / stage.offsetWidth || 1;
+    const startLeft = state.weights[leftId] ?? 1;
+    const startRight = state.weights[rightId] ?? 1;
+    const pairTotal = startLeft + startRight;
+    const totalWeight = state.visible.reduce((sum, id) => sum + (state.weights[id] ?? 1), 0);
+    const usableWidth = Math.max(1, stage.offsetWidth - GAP * (state.visible.length - 1));
+    const minWeight = Math.max(0.45, totalWeight * 0.22);
+
+    setState((current) => ({ ...current, dragging: true, resizeMs: null }));
+
+    const onMove = (event: PointerEvent) => {
+      const dx = (event.clientX - startX) / scale;
+      const dWeight = (dx / usableWidth) * totalWeight;
+      const nextLeft = Math.min(pairTotal - minWeight, Math.max(minWeight, startLeft + dWeight));
+      const nextRight = pairTotal - nextLeft;
+      setState((current) => ({
+        ...current,
+        weights: { ...current.weights, [leftId]: nextLeft, [rightId]: nextRight },
+      }));
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      setState((current) => ({ ...current, dragging: false }));
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.visible, state.weights]);
 
   const focused = [...state.recent].reverse().find((id) => state.visible.includes(id));
 
@@ -346,14 +494,39 @@ export function SplitProvider({
         focused,
         minimize: minimizeByVisitor,
         restore: restoreByVisitor,
-        focus,
+        focus: (id) => {
+          if (isTour) stopAutoplay();
+          focus(id);
+        },
+        startDrag,
         stageRef,
         paneRefs,
         tileRefs,
+        tourControl: isTour && !tourFinished && !reducedMotion
+          ? { paused: tourPaused, toggle: () => setInternalPaused((value) => !value) }
+          : undefined,
       }}
     >
       {children}
     </SplitContext.Provider>
+  );
+}
+
+export function SplitTourControl() {
+  const { tourControl } = useSplit();
+
+  return (
+    <div className="mt-3 flex h-8 justify-center motion-reduce:hidden">
+      {tourControl && (
+        <button
+          type="button"
+          onClick={tourControl.toggle}
+          className="cursor-pointer rounded-full px-3 text-xs font-medium text-primary-300 transition-colors hover:bg-primary-50/10 hover:text-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-50"
+        >
+          {tourControl.paused ? "Resume demo" : "Pause demo"}
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -492,10 +665,17 @@ function HeaderButton({ label, onClick, children }: { label: string; onClick: ()
  * the row changes; a pane mid-genie holds its own box above the others.
  */
 export function SplitStage({ className }: { className?: string }) {
-  const { panes, state, focused, minimize, focus, stageRef, paneRefs } = useSplit();
+  const { panes, state, focused, minimize, focus, startDrag, stageRef, paneRefs } = useSplit();
   const count = state.visible.length;
-  const total = state.visible.reduce((sum, id) => sum + panes.find((pane) => pane.id === id)!.weight, 0);
+  const weightOf = (id: string) => state.weights[id] ?? panes.find((pane) => pane.id === id)!.weight;
+  const total = state.visible.reduce((sum, id) => sum + weightOf(id), 0);
   const span = `(100% - ${GAP * (count - 1)}px)`;
+  const trackTransition = state.dragging
+    ? "none"
+    : state.resizeMs !== null
+      ? resizeTransition(state.resizeMs)
+      : TRACK_TRANSITION;
+  const highlightDivider = state.dragging || state.resizeMs !== null;
 
   return (
     <div ref={stageRef} className={cn("relative z-10 min-w-0", className)}>
@@ -505,14 +685,12 @@ export function SplitStage({ className }: { className?: string }) {
         const leaving = motion && !motion.restore ? motion.pane : undefined;
         let style: React.CSSProperties;
         if (index >= 0) {
-          const before = state.visible
-            .slice(0, index)
-            .reduce((sum, id) => sum + panes.find((item) => item.id === id)!.weight, 0);
+          const before = state.visible.slice(0, index).reduce((sum, id) => sum + weightOf(id), 0);
           style = {
             left: `calc(${span} * ${before / total} + ${GAP * index}px)`,
-            width: `calc(${span} * ${pane.weight / total})`,
+            width: `calc(${span} * ${weightOf(pane.id) / total})`,
             // A pane pouring out takes its track at once; the rest slide.
-            transition: motion ? "none" : TRACK_TRANSITION,
+            transition: motion ? "none" : trackTransition,
           };
         } else if (leaving) {
           style = { left: leaving.left, width: leaving.width, transition: "none" };
@@ -541,7 +719,7 @@ export function SplitStage({ className }: { className?: string }) {
             inert={!shown || !!motion}
             onPointerDown={() => focus(pane.id)}
             className={cn(
-              "absolute inset-y-0",
+              "absolute inset-y-0 motion-reduce:transition-none!",
               motion && "z-20 drop-shadow-[0_0_1px_var(--color-primary-500)]",
               !shown && "pointer-events-none"
             )}
@@ -581,6 +759,44 @@ export function SplitStage({ className }: { className?: string }) {
           </div>
         );
       })}
+
+      {/* Draggable divider handles between visible panes; softly light up during resize. */}
+      {state.motions.length === 0 &&
+        state.visible.slice(0, -1).map((leftId, idx) => {
+          const rightId = state.visible[idx + 1];
+          const through = state.visible.slice(0, idx + 1).reduce((sum, id) => sum + weightOf(id), 0);
+          return (
+            <div
+              key={`${leftId}:${rightId}`}
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize panes"
+              onPointerDown={(event) => {
+                event.preventDefault();
+                startDrag(leftId, rightId, event.clientX);
+              }}
+              className="group/divider absolute inset-y-2 z-30 flex w-3 -translate-x-1/2 cursor-col-resize items-center justify-center touch-none motion-reduce:transition-none!"
+              style={{
+                left: `calc(${span} * ${through / total} + ${GAP * idx + GAP / 2}px)`,
+                transition: state.dragging
+                  ? "none"
+                  : state.resizeMs !== null
+                    ? resizeTransition(state.resizeMs)
+                    : TRACK_TRANSITION,
+              }}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "w-0.5 rounded-full transition-[height,opacity,background-color] duration-200",
+                  highlightDivider
+                    ? "h-24 bg-primary-200/80 opacity-100 shadow-[0_0_10px_rgba(255,255,255,0.35)]"
+                    : "h-10 bg-primary-300/60 opacity-0 group-hover/divider:h-16 group-hover/divider:opacity-100"
+                )}
+              />
+            </div>
+          );
+        })}
     </div>
   );
 }

@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { KeyboardEvent } from "react";
 import { useId, useRef } from "react";
 import type { Mate } from "@/components/demo/mates-demo-data";
-import { Chat, Clock, Close, Edit, Maximize, Notes, Task } from "@/components/icons";
+import { Chat, Clock, Edit, Maximize, Notes, Task } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -79,11 +79,10 @@ function MateDetails({ mate }: { mate: Mate }) {
   );
 }
 
-export function MateProfile({ mate, activeTab, onTabChange, onClose }: {
+export function MateProfile({ mate, activeTab, onTabChange }: {
   mate: Mate;
   activeTab: MateProfileTab;
   onTabChange: (tab: MateProfileTab) => void;
-  onClose: () => void;
 }) {
   const profileId = useId();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -112,9 +111,6 @@ export function MateProfile({ mate, activeTab, onTabChange, onClose }: {
           <h2 id={`${profileId}-heading`} className="text-sm font-semibold text-primary-100">{mate.name}</h2>
           <p className="mt-0.5 text-primary-400">{mate.role}</p>
         </div>
-        <button type="button" aria-label="Close mate panel" onClick={onClose} className={cn("grid size-6 shrink-0 cursor-pointer place-items-center rounded-md text-primary-400 hover:bg-primary-50/6 hover:text-primary-100", FOCUS)}>
-          <Close aria-hidden="true" className="size-3.5" />
-        </button>
       </div>
 
       <div role="tablist" aria-label="Mate profile" className="flex shrink-0 items-center gap-1 overflow-x-auto px-3 pb-1">

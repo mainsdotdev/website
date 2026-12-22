@@ -6,9 +6,9 @@ import {
   ChevronLeft,
   ChevronRight,
   ClaudeMark,
-  Codex,
   Document,
   Edit,
+  Gpt,
   Home,
   MainsStroke,
   Plus,
@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
 /** Rail plus panel. The title bar's window-controls segment matches it. */
 export const SIDEBAR_WIDTH = "w-56";
 
-export const CODEX_ICON = <Codex className="size-3 shrink-0 text-primary-100" />;
+export const CODEX_ICON = <Gpt className="size-3 shrink-0 text-primary-100" />;
 export const CLAUDE_ICON = <ClaudeMark className="size-3 shrink-0 text-[#d97757]" />;
 
 export type SidebarChat = {
