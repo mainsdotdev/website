@@ -149,9 +149,9 @@ export function ComposerSection() {
     <section aria-labelledby="composer-title" className="overflow-x-clip pt-28 pb-16 sm:pt-36 sm:pb-24">
       <div className="mx-auto grid max-w-[84rem] grid-cols-1 gap-12 px-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:items-center lg:gap-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <motion.div {...FADE_IN_UP}>
-          <h2 id="composer-title" className="max-w-[19rem] text-2xl leading-tight tracking-tight">
-            <span className="block text-primary-50">Say what you need.</span>
-            <span className="block text-primary-500">Then get back to what you were doing.</span>
+          <h2 id="composer-title" className="max-w-[21rem] text-2xl leading-tight tracking-tight">
+            <span className="block text-primary-50">Tell Mains what you need.</span>
+            <span className="block text-primary-500">Keep going while it works.</span>
           </h2>
           <div className="mt-8 flex empty:hidden">
             <DownloadPill />

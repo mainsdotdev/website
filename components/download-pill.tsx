@@ -20,14 +20,13 @@ export function DownloadPill({ className }: { className?: string }) {
   return (
     <Link
       href={MAINS_DOWNLOAD_DMG_URL}
-      aria-label="Download Mains for macOS"
       className={cn(
         "flex h-10 items-center gap-2 rounded-full bg-primary-50 px-4.5 text-sm font-medium text-primary-950 transition-colors hover:bg-primary-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-50",
         className
       )}
     >
       <Apple width={14} height={14} />
-      Download
+      Download for macOS
     </Link>
   );
 }

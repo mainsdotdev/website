@@ -5,15 +5,7 @@ import { motion } from "framer-motion";
 import { DownloadPill } from "@/components/download-pill";
 import { DunesScene } from "@/components/dunes-scene";
 import { ArrowRight, DeviceDesktop } from "@/components/icons";
-import { LazyMount } from "@/components/lazy-mount";
 import { FADE_IN_UP } from "@/lib/animations";
-
-/*
- * The end of the home page: the hero's desert again, as morning comes. The
- * sun rises with the scroll, and the scene fades into the page at both ends.
- * Over it, where your work lives and a last way to get the app.
- * It stays a dark picture on the light theme, so its text keeps its own colors.
- */
 
 export function ClosingSection() {
   return (
@@ -21,9 +13,10 @@ export function ClosingSection() {
       aria-labelledby="closing-title"
       className="relative isolate flex h-[max(34rem,88svh)] flex-col items-center overflow-hidden px-4 pt-[max(8.5rem,18svh)] text-center"
     >
-      <LazyMount className="absolute inset-0 -z-10 mask-t-from-74% mask-t-to-100% mask-b-from-72% mask-b-to-100%">
-        <DunesScene sunrise />
-      </LazyMount>
+      <DunesScene
+        sunrise
+        className="absolute inset-0 -z-10 mask-t-from-74% mask-t-to-100% mask-b-from-80% mask-b-to-100%"
+      />
       <motion.div {...FADE_IN_UP} className="flex flex-col items-center">
         <p className="flex items-center gap-1.5 text-sm text-[#eeab8e]">
           <DeviceDesktop aria-hidden className="size-4" />

@@ -32,10 +32,10 @@ export function LatestSection({ posts }: { posts: readonly Post[] }) {
         </div>
         <Link
           href="/changelog"
-          className="group flex shrink-0 items-center gap-2 rounded-lg bg-primary-50/6 px-2.5 py-1.5 text-[0.8125rem] text-primary-100 transition-colors hover:bg-primary-50/10"
+          className="group flex shrink-0 items-center gap-1.5 rounded-sm py-1.5 text-sm text-primary-300 transition-colors hover:text-primary-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
         >
           All releases
-          <ArrowRight aria-hidden className="size-3.5 text-primary-400 transition-transform group-hover:translate-x-0.5" />
+          <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
 

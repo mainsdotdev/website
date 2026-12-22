@@ -445,6 +445,26 @@ canvas:hover {
     }
   }
 
+  @keyframes dunes-drift {
+    from { transform: translateX(-0.65%) scale(1.022); }
+    to { transform: translateX(0.65%) scale(1.022); }
+  }
+
+  @keyframes dunes-sunrise {
+    from { opacity: 0.45; }
+    to { opacity: 1; }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .dunes-sunrise-light {
+        animation: dunes-sunrise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+    }
+  }
+
   /* Transform composes with each tile's independent placement and hover
      properties. Backwards fill hides tiles during the stagger, then releases
      transform and filter completely once their one-shot reveal finishes. */

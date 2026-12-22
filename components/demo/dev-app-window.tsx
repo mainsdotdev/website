@@ -54,13 +54,16 @@ function WorkspaceChip() {
   );
 }
 
-/** The developer home page, as the browser pane's page. */
-const DEV_PAGE: BrowserPage = {
-  light: "/demos/browser-mains-dev.webp",
-  dark: "/demos/browser-mains-dev.webp",
-  alt: "The mains.dev developer home page open in a Mains browser pane",
-  width: 1600,
-  height: 985,
+/**
+ * The home page, as the browser pane's page. Captured 560px wide, so the page
+ * fits the narrow pane the way a live one would instead of being cropped.
+ */
+const HOME_PAGE: BrowserPage = {
+  light: "/demos/browser-mains-home-narrow.webp",
+  dark: "/demos/browser-mains-home-narrow.webp",
+  alt: "The mains.dev home page open in a Mains browser pane",
+  width: 1120,
+  height: 2064,
 };
 
 /** A chat pane's body: the workspace chip over a centered transcript. */
@@ -96,7 +99,7 @@ const SPLIT_PANES: SplitPaneSpec[] = [
     icon: <Web className="size-3 shrink-0 text-primary-200" />,
     weight: 1.1,
     thumb: "browser",
-    content: <BrowserPanel url="http://localhost:3000/" page={DEV_PAGE} className="rounded-none" />,
+    content: <BrowserPanel url="http://localhost:3000/" page={HOME_PAGE} className="rounded-none" />,
   },
   {
     id: "atlas",

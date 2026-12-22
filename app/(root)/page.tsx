@@ -80,7 +80,7 @@ export default function Home() {
         {/* Ends a little below the top of the product tour, fading out behind it. */}
         <DunesScene className="absolute inset-x-0 top-0 -z-10 h-[calc(max(30rem,64svh)+9rem)] mask-b-from-78% mask-b-to-100%" />
         <div className="flex min-h-[max(30rem,64svh)] w-full flex-col items-center justify-center pt-16 pb-8 sm:pt-18 sm:pb-10">
-          <HeroHeadline effect="wind" />
+          <HeroHeadline effect="wind" tagline="Research, create, and organize your work in one place." />
           <PlatformHeroActions />
         </div>
         <div className="w-full max-w-[84rem]">

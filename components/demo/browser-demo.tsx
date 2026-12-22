@@ -33,13 +33,13 @@ const PAGE: BrowserPage = {
 };
 
 /**
- * The developer home page, captured in its dark theme only — the site's
+ * The current home page, captured in its dark theme only — the site's
  * default. Its hero has no orb, so this page gets no orb stop.
  */
-const DEV_PAGE: BrowserPage = {
-  light: "/demos/browser-mains-dev.webp",
-  dark: "/demos/browser-mains-dev.webp",
-  alt: "The mains.dev developer home page open in Mains' built-in browser",
+const HOME_PAGE: BrowserPage = {
+  light: "/demos/browser-mains-home.webp",
+  dark: "/demos/browser-mains-home.webp",
+  alt: "The mains.dev home page open in Mains' built-in browser",
   width: 1600,
   height: 985,
 };
@@ -155,7 +155,7 @@ const DESIGN_HEIGHT = 648;
 
 /**
  * `page` picks the site the browser shows: the everyday page, whose hero orb
- * is a stop on the flying orb's route, or the developer home page.
+ * is a stop on the flying orb's route, or the current home page.
  */
 export function BrowserDemo({
   className,
@@ -178,7 +178,7 @@ export function BrowserDemo({
         className="relative h-full w-full overflow-hidden bg-primary-950 text-left text-primary-200 select-none glass-outline"
       >
         <DevChrome projects={PROJECTS} title={TITLE} actions={ACTIONS}>
-            <BrowserPanel url="https://localhost:3000/" page={developer ? DEV_PAGE : PAGE} className="mr-1 mb-1 rounded-2xl">
+            <BrowserPanel url="https://localhost:3000/" page={developer ? HOME_PAGE : PAGE} className="mr-1 mb-1 rounded-2xl">
               {/* Where the hero orb sits in the page: the screenshot is taken
                   without it, so the flying orb stands in. Laid out on the
                   image's own box (it fills the page area by width, top first). */}
@@ -199,7 +199,7 @@ export function BrowserDemo({
   );
 }
 
-/** The browser use case on the developer home page, previewing that page. */
+/** The browser use case for coding, previewing the current home page. */
 export function DevBrowserDemo({ className }: { className?: string }) {
   return <BrowserDemo className={className} page="developer" />;
 }
