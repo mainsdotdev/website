@@ -7,11 +7,9 @@ import { AgentTurn, UserTurn } from "@/components/demo/chat-turn";
 import { MateProfile, type MateProfileTab } from "@/components/demo/mate-profile";
 import { MATE_GROUPS, RELEASE_MATES, type Mate } from "@/components/demo/mates-demo-data";
 import { WindowTitle } from "@/components/demo/dev-window-chrome";
-import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { Shine, SquareSpinner } from "@/components/demo/spinners";
 import { WindowFrame } from "@/components/demo/work-window";
 import { ChevronRight, Plus, VoiceWave } from "@/components/icons";
-import { HeroWindow } from "@/components/sections/hero-section";
 import { cn } from "@/lib/utils";
 
 export type MateActiveRun = {
@@ -195,18 +193,5 @@ export function MatesWindow({
         </div>
       </WindowFrame>
     </div>
-  );
-}
-
-export function MatesDemo() {
-  return (
-    <figure id="mates-preview" tabIndex={-1} className="relative mx-auto mt-14 w-full max-w-6xl scroll-mt-28">
-      <figcaption className="sr-only">Explore example conversations and profiles for Mates in release work, travel, cooking, and science.</figcaption>
-      <HeroWindow appWindow={
-        <ScaleToFit designWidth={1152} designHeight={648}>
-          <MatesWindow />
-        </ScaleToFit>
-      } />
-    </figure>
   );
 }

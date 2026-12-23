@@ -366,7 +366,7 @@ function PageIcon({
 }
 
 /** The app's cover height (`md:h-64`) at the window's scale. */
-const COVER_HEIGHT = 164;
+export const COVER_HEIGHT = 164;
 
 function PageView({ t, reducedMotion }: { t: number; reducedMotion: boolean }) {
   const saved = t >= SAVED;
@@ -675,7 +675,7 @@ function Transcript({ t, playbackRate }: { t: number; playbackRate: number }) {
  * The floating composer, as the app draws it over a page: one row until the
  * message wraps, then it grows upward with the controls on its last line.
  */
-function Composer({ typed, running }: { typed: number; running: boolean }) {
+export function Composer({ typed, running }: { typed: number; running: boolean }) {
   return (
     <div className="flex min-h-8 items-end gap-2 py-1 pr-1 pl-3 text-[10px]">
       <span className="flex h-6 shrink-0 items-center">
@@ -911,10 +911,10 @@ const ATLAS_TYPES = [
   { label: "Bookmarks", Icon: Bookmark },
 ];
 
-const ROW =
+export const ROW =
   "flex items-center gap-2 rounded-lg px-1.5 py-1 text-[10px] text-primary-100";
 
-function AtlasSidebar({ title, dressed }: { title: string; dressed: boolean }) {
+export function AtlasSidebar({ children }: { /** The rows under Recents. */ children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col pr-2 pb-2 pl-1">
       <div className="flex h-7 items-center px-1.5 text-[13px] font-medium tracking-tight text-primary-50">
@@ -941,14 +941,7 @@ function AtlasSidebar({ title, dressed }: { title: string; dressed: boolean }) {
         Recents
         <ChevronDown className="size-2.5" />
       </div>
-      <div className={cn(ROW, "bg-primary-50/5 glass-outline")}>
-        <PageIcon dressed={dressed} className="size-3 shrink-0" />
-        <span className="truncate">{title}</span>
-      </div>
-      <div className={ROW}>
-        <Cat className="size-3 shrink-0 text-blue-400" />
-        <span className="truncate">mains.dev</span>
-      </div>
+      {children}
 
       <div className="mt-3 px-1.5 py-1 text-[10px] text-primary-400">
         Projects
@@ -1039,7 +1032,18 @@ export function AtlasWindow({
         </span>
       }
       activeLabel="Atlas"
-      sidebar={<AtlasSidebar title={title} dressed={dressed} />}
+      sidebar={
+        <AtlasSidebar>
+          <div className={cn(ROW, "bg-primary-50/5 glass-outline")}>
+            <PageIcon dressed={dressed} className="size-3 shrink-0" />
+            <span className="truncate">{title}</span>
+          </div>
+          <div className={ROW}>
+            <Cat className="size-3 shrink-0 text-blue-400" />
+            <span className="truncate">mains.dev</span>
+          </div>
+        </AtlasSidebar>
+      }
     >
       <PageView t={at} reducedMotion={reducedMotion} />
       <FloatingChat

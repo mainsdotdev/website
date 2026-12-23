@@ -50,7 +50,7 @@ export function HeroHeadline({
       >
         {title ?? <CyclingHeadline words={words} effect={effect} />}
       </h1>
-      <p className="mt-3 text-lg leading-snug text-primary-400 sm:text-xl md:text-xl">
+      <p className="mt-3 text-lg leading-snug text-balance text-primary-400 sm:text-xl md:text-xl">
         {tagline}
       </p>
     </MotionDiv>

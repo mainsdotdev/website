@@ -22,6 +22,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/mates`,
     },
     {
+      url: `${SITE_URL}/atlas`,
+    },
+    {
+      url: `${SITE_URL}/playbooks`,
+    },
+    {
       url: `${SITE_URL}/blog`,
       lastModified: latestPostDate,
     },

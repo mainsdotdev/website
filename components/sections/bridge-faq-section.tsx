@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SectionHeader } from "@/components/section-header";
 import styles from "@/components/sections/bridge-faq-section.module.css";
 import { FaqHashOpener } from "@/components/sections/faq-hash-opener";
 import { BRIDGE_PLAN, MAINS_DOCS_URL } from "@/lib/constants";
@@ -16,7 +15,7 @@ const GROUPS: { id: string; title: string; questions: Question[] }[] = [
       {
         id: "join-beta",
         question: "How do I join the beta?",
-        answer: "Open Settings › Bridge in the Mains app and sign in with your email or GitHub. Signing in is your request; there’s nothing else to fill in.",
+        answer: "Choose Bridge in the Mains sidebar and sign in with your email or GitHub. Signing in is your request; there’s nothing else to fill in.",
       },
       {
         id: "after-sign-in",
@@ -42,7 +41,7 @@ const GROUPS: { id: string; title: string; questions: Question[] }[] = [
       {
         id: "continue-chat",
         question: "Can I continue a chat on another computer?",
-        answer: "That’s coming in a later version of Bridge. For now, every chat is there to read on all your devices, and you keep working in it on the computer that started it. Atlas pages already go everywhere: edit them on any computer.",
+        answer: "Every chat is there to read on all your computers. To reply, take over with remote control, which connects you to the computer it runs on. Picking a chat up without that computer is coming in a later version. Atlas pages already go everywhere: edit them on any computer.",
       },
       {
         id: "page-conflicts",
@@ -50,9 +49,14 @@ const GROUPS: { id: string; title: string; questions: Question[] }[] = [
         answer: "Mains keeps both versions. Pick the one you want, and the page’s history keeps the other.",
       },
       {
+        id: "files",
+        question: "Do files sync too?",
+        answer: `Yes. Images, documents, and attachments up to ${BRIDGE_PLAN.maxFileSize} sync, and download when you open them. Larger files stay on the computer that made them.`,
+      },
+      {
         id: "what-doesnt-sync",
         question: "What doesn’t sync?",
-        answer: `Agent sign-ins, connections, and tokens stay on each computer, as do projects you keep local. Files larger than ${BRIDGE_PLAN.maxFileSize} stay on the computer that made them.`,
+        answer: "Agent sign-ins, connections, and tokens stay on each computer, as do projects you keep local.",
       },
       {
         id: "local-only-projects",
@@ -62,14 +66,30 @@ const GROUPS: { id: string; title: string; questions: Question[] }[] = [
     ],
   },
   {
-    id: "faq-account",
-    title: "Account and plan",
+    id: "faq-privacy",
+    title: "Privacy and devices",
     questions: [
+      {
+        id: "what-we-see",
+        question: "What can Mains see?",
+        answer: "Your account email, your devices’ names and when they were last online, how much storage you use, and when things change. That’s what it takes to deliver your data to the right devices. We can’t see your chats, your pages and their history, your files or their names, or your account key and recovery code.",
+      },
+      {
+        id: "add-device",
+        question: "How do I add another computer?",
+        answer: "Sign in to Bridge on it, and it shows a code. Type that code on a computer you already use, and it gives you a join code to type on the new one. If your other computers aren’t around, use your recovery code instead.",
+      },
       {
         id: "recovery-code",
         question: "What if I lose my recovery code?",
-        answer: "If you still have a signed-in device, create a new code in Settings › Bridge. If you lose every device and the code, your encrypted data can’t be recovered, not even by us.",
+        answer: "If you still have a signed-in device, create a new code in Bridge. If you lose every device and the code, your encrypted data can’t be recovered, not even by us.",
       },
+    ],
+  },
+  {
+    id: "faq-account",
+    title: "Plan",
+    questions: [
       {
         id: "storage-or-subscription",
         question: "What happens if I run out of storage or my subscription ends?",
@@ -79,103 +99,57 @@ const GROUPS: { id: string; title: string; questions: Question[] }[] = [
   },
 ];
 
-/** The FAQ's way out: support and the docs, so the page doesn't end in a dead end. */
-function HelpCard({ className }: { className?: string }) {
-  return (
-    <div className={cn("glass-card rounded-3xl p-6 sm:p-7", className)}>
-      <p className="text-lg font-medium tracking-tight text-primary-50">Still have questions?</p>
-      <p className="mt-2 text-base leading-relaxed text-primary-400">
-        Get in touch, or look through the docs for setup details.
-      </p>
-      <div className="mt-5 flex flex-wrap gap-2">
-        <Link
-          href="/support"
-          className="rounded-full bg-primary-50 px-4 py-2 text-sm font-medium text-primary-950 transition-opacity hover:opacity-90"
-        >
-          Contact support
-        </Link>
-        <a
-          href={MAINS_DOCS_URL}
-          className="rounded-full bg-primary-50/10 px-4 py-2 text-sm font-medium text-primary-100 transition-colors hover:bg-primary-50/15"
-        >
-          Read the docs
-        </a>
-      </div>
-    </div>
-  );
-}
-
 /** A plus whose vertical stroke folds away while its answer is open. */
 function ToggleIcon() {
   return (
     <span
       aria-hidden
-      className="relative mt-0.5 size-6 shrink-0 rounded-full border border-primary-700 text-primary-400 transition-colors group-open:border-primary-500 group-open:text-primary-100 group-hover/summary:border-primary-500 group-hover/summary:text-primary-100"
+      className="relative mt-1.5 size-3.5 shrink-0 text-primary-500 transition-colors group-open:text-primary-200 group-hover/summary:text-primary-200"
     >
-      <span className="absolute top-1/2 left-1/2 h-px w-2.5 -translate-x-1/2 -translate-y-1/2 bg-current" />
-      <span className="absolute top-1/2 left-1/2 h-2.5 w-px -translate-x-1/2 -translate-y-1/2 bg-current transition-transform duration-200 group-open:scale-y-0 motion-reduce:transition-none" />
+      <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-current" />
+      <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-current transition-transform duration-200 group-open:scale-y-0 motion-reduce:transition-none" />
     </span>
   );
 }
 
+const LINK =
+  "text-primary-100 underline decoration-primary-600 underline-offset-4 transition-colors hover:decoration-primary-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400";
+
 export function BridgeFaqSection() {
   return (
-    <section aria-label="Bridge questions" className="relative mx-auto max-w-304 px-5 pb-28 sm:px-8 lg:pb-36">
+    <section aria-labelledby="bridge-faq-title" className="mx-auto max-w-208 px-4 pt-20 pb-24 sm:px-8 sm:pt-28 sm:pb-36">
       <FaqHashOpener />
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <SectionHeader
-            layout="column"
-            title="Questions"
-            description="How Bridge handles your data, your devices, and your plan."
-            titleClassName="leading-tight text-primary-50"
-            descriptionClassName="mt-1 max-w-sm text-lg leading-relaxed"
-          />
+      <h2 id="bridge-faq-title" className="text-3xl leading-[1.1] tracking-tight text-primary-50 sm:text-4xl">
+        Questions
+      </h2>
 
-          <nav aria-label="Question topics" className="mt-8 hidden flex-col items-start gap-2 lg:flex">
-            {GROUPS.map((group) => (
-              <a
-                key={group.id}
-                href={`#${group.id}`}
-                className="flex items-baseline gap-2 text-base text-primary-400 transition-colors hover:text-primary-50"
+      <div className="mt-10 flex flex-col gap-10 sm:mt-12">
+        {GROUPS.map((group) => (
+          <div key={group.id} id={group.id} className="scroll-mt-28">
+            <h3 className="mb-1.5 text-sm text-primary-500">{group.title}</h3>
+            {group.questions.map(({ id, question, answer }) => (
+              <details
+                key={id}
+                id={id}
+                // One answer open at a time.
+                name="bridge-faq"
+                className={cn("group scroll-mt-28", styles.item)}
               >
-                {group.title}
-                <span className="text-sm text-primary-600 tabular-nums">{group.questions.length}</span>
-              </a>
+                <summary className="group/summary flex cursor-pointer list-none items-start justify-between gap-6 rounded-md py-2.5 text-base text-primary-200 transition-colors hover:text-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 group-open:text-primary-50 sm:text-lg [&::-webkit-details-marker]:hidden">
+                  {question}
+                  <ToggleIcon />
+                </summary>
+                <p className="max-w-2xl pr-10 pb-5 text-base leading-relaxed text-pretty text-primary-400">{answer}</p>
+              </details>
             ))}
-          </nav>
-
-          <HelpCard className="mt-10 hidden max-w-sm lg:block" />
-        </div>
-
-        <div className="flex flex-col gap-12">
-          {GROUPS.map((group, groupIndex) => (
-            <div key={group.id} id={group.id} className="scroll-mt-28">
-              <h3 className="mb-2 text-sm font-medium text-primary-500">{group.title}</h3>
-              <div className="border-t border-primary-800">
-                {group.questions.map(({ id, question, answer }, index) => (
-                  <details
-                    key={id}
-                    id={id}
-                    // One answer open at a time; the first one starts open.
-                    name="bridge-faq"
-                    open={groupIndex === 0 && index === 0}
-                    className={cn("group scroll-mt-28 border-b border-primary-800", styles.item)}
-                  >
-                    <summary className="group/summary flex cursor-pointer list-none items-start justify-between gap-6 py-5 text-lg text-primary-100 transition-colors hover:text-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 group-open:text-primary-50 [&::-webkit-details-marker]:hidden">
-                      {question}
-                      <ToggleIcon />
-                    </summary>
-                    <p className="max-w-2xl pr-12 pb-6 text-base leading-relaxed text-primary-400">{answer}</p>
-                  </details>
-                ))}
-              </div>
-            </div>
-          ))}
-
-          <HelpCard className="lg:hidden" />
-        </div>
+          </div>
+        ))}
       </div>
+
+      <p className="mt-12 text-base text-primary-400">
+        Something else? <Link href="/support" className={LINK}>Contact support</Link> or{" "}
+        <a href={MAINS_DOCS_URL} className={LINK}>read the docs</a>.
+      </p>
     </section>
   );
 }

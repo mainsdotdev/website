@@ -52,7 +52,7 @@ export function IPhoneSection() {
   const { isIOS } = usePlatformDetection();
 
   return (
-    <section aria-labelledby="iphone-title" className="scroll-mt-24 overflow-hidden py-20 sm:py-28">
+    <section id="iphone" aria-labelledby="iphone-title" className="scroll-mt-24 overflow-hidden py-20 sm:py-28">
       <motion.div {...FADE_IN_UP} className="mx-auto max-w-md px-4 text-center">
         <p className="flex items-center justify-center gap-1.5 text-sm text-[color-mix(in_srgb,#7ea2f5_80%,var(--color-primary-50))]">
           <VoiceWave aria-hidden className="size-4" />

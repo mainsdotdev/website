@@ -171,3 +171,8 @@ export { default as Hand } from "./hand";
 export { default as Play } from "./play";
 export { default as Antigravity } from "./antigravity";
 export { default as AntigravityColor } from "./antigravity-color";
+export { default as Lock } from "./lock";
+export { default as Merge } from "./merge";
+export { default as TextCursor } from "./text-cursor";
+export { default as Webhook } from "./webhook";
+export { default as Telescope } from "./telescope";

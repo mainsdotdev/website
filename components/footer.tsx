@@ -12,8 +12,8 @@ const FOOTER_COLUMNS = [
       { label: "mates", href: "/mates" },
       { label: "atlas", href: "/atlas" },
       { label: "bridge", href: "/bridge" },
+      { label: "playbooks", href: "/playbooks" },
       { label: "changelog", href: "/changelog" },
-
     ],
   },
   {

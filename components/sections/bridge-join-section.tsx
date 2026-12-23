@@ -1,52 +1,47 @@
-import { SectionHeader } from "@/components/section-header";
-import { MAINS_DOWNLOAD_DMG_URL } from "@/lib/constants";
+"use client";
+
+import { motion } from "framer-motion";
+import { DownloadPill } from "@/components/download-pill";
+import { FADE_IN_UP, FADE_IN_UP_DELAY } from "@/lib/animations";
 
 const STEPS = [
   {
     title: "Get the latest Mains",
-    description: "Bridge comes with the newest version of the app. Update Mains, or download it if you’re new.",
-    link: { label: "Download Mains", href: MAINS_DOWNLOAD_DMG_URL },
+    description: "Bridge comes with the app, so there’s nothing else to install.",
   },
   {
-    title: "Open Settings › Bridge",
-    description: "Click Sign in, name this computer, and choose whether to bring your existing history along. Your browser opens to finish.",
+    title: "Choose Bridge in the sidebar",
+    description: "Click Sign in, name this Mac, and choose whether your existing chats and pages come along.",
   },
   {
-    title: "Sign in with email or GitHub",
-    description: "That’s your request. We’re letting people in in small groups, and Bridge starts syncing once your access is approved.",
+    title: "Sign in with GitHub or email",
+    description: "That’s your request. We let people in in small groups, and syncing starts once you’re approved.",
   },
 ];
 
 export function BridgeJoinSection() {
   return (
-    <section id="join" aria-label="Join the Bridge beta" className="relative mx-auto max-w-304 scroll-mt-24 px-5 pb-28 sm:px-8 lg:pb-36">
-      <SectionHeader
-        layout="column"
-        title="Join the beta."
-        description="Bridge is in beta. There’s no form to fill in: signing in from the Mains app is how you ask for access."
-        titleClassName="max-w-4xl leading-tight text-primary-50"
-        descriptionClassName="mt-1 max-w-2xl text-lg leading-relaxed sm:text-xl"
-      />
+    <section id="join" aria-labelledby="bridge-join-title" className="mx-auto max-w-[73.5rem] scroll-mt-16 px-4 py-20 sm:px-8 sm:py-28">
+      <motion.div {...FADE_IN_UP} className="max-w-xl">
+        <h2 id="bridge-join-title" className="text-3xl leading-[1.1] tracking-tight text-primary-50 sm:text-4xl">
+          Join the beta.
+          <span className="block text-primary-500">There’s no form to fill in.</span>
+        </h2>
+      </motion.div>
 
-      <ol className="mt-10 grid gap-4 sm:mt-14 sm:gap-5 lg:grid-cols-3">
-        {STEPS.map(({ title, description, link }, index) => (
-          <li key={title} className="glass-card flex flex-col rounded-4xl p-6 sm:p-7 lg:p-8">
-            <span aria-hidden className="mb-5 font-mono text-sm text-primary-500">
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <h3 className="text-xl font-semibold tracking-tight text-primary-50">{title}</h3>
-            <p className="mt-3 text-base leading-relaxed text-primary-300 sm:text-lg">{description}</p>
-            {link && (
-              <a
-                href={link.href}
-                className="mt-6 w-fit text-sm font-medium text-primary-50 underline decoration-primary-600 underline-offset-4 transition-colors hover:decoration-primary-300"
-              >
-                {link.label}
-              </a>
-            )}
-          </li>
+      <ol className="mt-10 grid gap-x-6 gap-y-8 sm:mt-12 md:grid-cols-3">
+        {STEPS.map(({ title, description }, index) => (
+          <motion.li key={title} {...FADE_IN_UP_DELAY(index * 0.06)} className="max-w-80">
+            <span aria-hidden className="text-base text-primary-600 tabular-nums">{index + 1}</span>
+            <h3 className="mt-2 text-base text-primary-50 sm:text-lg">{title}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-pretty text-primary-400 sm:text-base sm:leading-snug">{description}</p>
+          </motion.li>
         ))}
       </ol>
+
+      <motion.div {...FADE_IN_UP} className="mt-10 flex sm:mt-12">
+        <DownloadPill />
+      </motion.div>
     </section>
   );
 }
