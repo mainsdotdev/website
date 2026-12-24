@@ -86,7 +86,7 @@ export function MatesTeamSection() {
           <ul className="grid grid-cols-3">
             {TEAM.map((mate, index) => (
               <li key={mate.name} className="flex justify-center">
-                <Robot ref={players[index]} shape={mate.robot} state={stateOf(index)} standing className="w-[88%] max-w-44" />
+                <Robot ref={players[index]} shape={mate.robot} state={stateOf(index)} standing className="w-[74%] max-w-36" />
               </li>
             ))}
           </ul>

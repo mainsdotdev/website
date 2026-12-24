@@ -14,6 +14,7 @@ import {
   Web,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import homePage from "@/public/demos/browser-mains-home.webp";
 
 /**
  * The Mains window with its built-in browser expanded over the workspace,
@@ -37,11 +38,11 @@ const PAGE: BrowserPage = {
  * default. Its hero has no orb, so this page gets no orb stop.
  */
 const HOME_PAGE: BrowserPage = {
-  light: "/demos/browser-mains-home.webp",
-  dark: "/demos/browser-mains-home.webp",
+  light: homePage,
+  dark: homePage,
   alt: "The mains.dev home page open in Mains' built-in browser",
-  width: 1600,
-  height: 985,
+  width: homePage.width,
+  height: homePage.height,
 };
 
 const PROJECTS = sidebarProjects("website", [

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image, { type ImageProps } from "next/image";
 import { ChevronLeft, Close, Crop, Ellipsis, Refresh } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +12,13 @@ import { cn } from "@/lib/utils";
  * The page, as a screenshot in each theme: the mockup follows the site's
  * theme toggle, so the page inside it does too.
  */
-export type BrowserPage = { light: string; dark: string; alt: string; width: number; height: number };
+export type BrowserPage = {
+  light: ImageProps["src"];
+  dark: ImageProps["src"];
+  alt: string;
+  width: number;
+  height: number;
+};
 
 /**
  * Toolbar and page, after the app's `BrowserPanel`: back, forward and reload,

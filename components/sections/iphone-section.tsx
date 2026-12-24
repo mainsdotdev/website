@@ -12,9 +12,7 @@ import {
   Microphone,
   Shield,
   Chat,
-  VoiceWave,
 } from "@/components/icons";
-import { usePlatformDetection } from "@/hooks/usePlatformDetection";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { FADE_IN_UP } from "@/lib/animations";
 import { MAINS_TESTFLIGHT_URL } from "@/lib/constants";
@@ -49,33 +47,28 @@ const RIGHT: readonly Feature[] = [
 ];
 
 export function IPhoneSection() {
-  const { isIOS } = usePlatformDetection();
-
   return (
     <section id="iphone" aria-labelledby="iphone-title" className="scroll-mt-24 overflow-hidden py-20 sm:py-28">
       <motion.div {...FADE_IN_UP} className="mx-auto max-w-md px-4 text-center">
-        <p className="flex items-center justify-center gap-1.5 text-sm text-[color-mix(in_srgb,#7ea2f5_80%,var(--color-primary-50))]">
-          <VoiceWave aria-hidden className="size-4" />
+        <p className="flex items-center justify-center gap-1.5 text-sm text-white">
+          <Apple aria-hidden className="size-4" />
           Mains for iPhone
         </p>
         <h2 id="iphone-title" className="mt-3 text-3xl leading-[1.1] tracking-tight text-balance text-primary-50 sm:text-4xl">
           The same chats, in your pocket
         </h2>
         <p className="mt-4 text-base leading-relaxed text-pretty text-primary-400">
-          Start something, answer a question, or look over a change while you&apos;re away from your desk. Voice mode is
-          included, so you can just talk.
+          Start chats, reply, and review changes on the go. Voice mode is built in.
         </p>
-        {isIOS && (
-          <a
-            href={MAINS_TESTFLIGHT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-primary-50 px-4.5 text-sm text-primary-950 transition-opacity hover:opacity-90"
-          >
-            <Apple aria-hidden className="size-3.5" />
-            Join the TestFlight beta
-          </a>
-        )}
+        <a
+          href={MAINS_TESTFLIGHT_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-primary-50 px-4.5 text-sm text-primary-950 transition-opacity hover:opacity-90"
+        >
+          <Apple aria-hidden className="size-3.5" />
+          Join the TestFlight beta
+        </a>
       </motion.div>
 
       <div className="mx-auto mt-14 grid max-w-[84rem] grid-cols-1 items-center gap-x-5 gap-y-3 px-4 sm:grid-cols-2 sm:px-8 lg:mt-16 lg:grid-cols-[1fr_auto_1fr]">

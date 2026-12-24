@@ -216,28 +216,28 @@ function Composer({ live, pressed }: { live: boolean; pressed: boolean }) {
           Fast
         </span>
         <Goal className="size-3" />
-        {/* An empty Codex composer offers a voice chat; during one, mute and end. */}
-        {live ? (
-          <span className="ml-auto flex items-center gap-2">
-            <Microphone className="size-3.5 text-primary-300" />
+        {/* An empty Codex composer offers dictation and a voice chat; during one, mute and end. */}
+        <span className="ml-auto flex items-center gap-2">
+          <Microphone className="size-3.5 text-primary-300" />
+          {live ? (
             <span
               aria-label="End voice chat"
               className="flex size-6 items-center justify-center rounded-full bg-primary-50"
             >
               <span className="size-2 rounded-[2px] bg-primary-950" />
             </span>
-          </span>
-        ) : (
-          <span
-            aria-label="Start voice chat"
-            className={cn(
-              "ml-auto flex size-6 items-center justify-center rounded-full bg-primary-50 text-primary-950 transition-transform duration-150",
-              pressed && "scale-90",
-            )}
-          >
-            <VoiceWave className="size-3.5" />
-          </span>
-        )}
+          ) : (
+            <span
+              aria-label="Start voice chat"
+              className={cn(
+                "flex size-6 items-center justify-center rounded-full bg-primary-50 text-primary-950 transition-transform duration-150",
+                pressed && "scale-90",
+              )}
+            >
+              <VoiceWave className="size-3.5" />
+            </span>
+          )}
+        </span>
       </div>
     </div>
   );

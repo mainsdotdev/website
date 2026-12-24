@@ -35,7 +35,7 @@ export default function Header() {
         <nav
           aria-label="Primary navigation"
           // A hairline: half a pixel on sharp screens, one pixel elsewhere.
-          className="pointer-events-auto mx-auto flex h-16 max-w-240 items-center justify-between gap-4 rounded-3xl border-[0.5px] border-primary-50/8 bg-primary-950/95 px-4 text-primary-50 shadow-[0_16px_40px_-20px_rgb(0_0_0/0.3)] supports-backdrop-filter:bg-primary-950/80 supports-backdrop-filter:backdrop-blur-xl supports-backdrop-filter:backdrop-saturate-125 sm:h-18 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]"
+          className="pointer-events-auto mx-auto flex h-16 max-w-240 items-center justify-between gap-4 rounded-3xl border-[0.5px] border-primary-50/8 bg-primary-950/90 px-4 text-primary-50 shadow-[0_16px_40px_-20px_rgb(0_0_0/0.3)] supports-backdrop-filter:bg-primary-950/70 supports-backdrop-filter:backdrop-blur-xl supports-backdrop-filter:backdrop-saturate-125 sm:h-18 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]"
         >
           <Link
             href="/"

@@ -18,6 +18,7 @@ import {
   Gpt,
   Fork,
   Goal,
+  Microphone,
   Mains,
   VoiceWave,
 } from "@/components/icons";
@@ -267,14 +268,17 @@ function Composer({ typed, phase }: { typed: number; phase: "typing" | "running"
           </span>
           Plugins
         </span>
-        <span className="ml-auto flex size-6 items-center justify-center rounded-full bg-primary-50 text-primary-950">
-          {phase === "running" ? (
-            <span className="size-2 rounded-xs bg-primary-950" />
-          ) : phase === "done" ? (
-            <VoiceWave className="size-3.5" />
-          ) : (
-            <ArrowUp className="size-3.5" />
-          )}
+        <span className="ml-auto flex items-center gap-2">
+          <Microphone className="size-3.5 text-primary-300" />
+          <span className="flex size-6 items-center justify-center rounded-full bg-primary-50 text-primary-950">
+            {phase === "running" ? (
+              <span className="size-2 rounded-xs bg-primary-950" />
+            ) : phase === "done" ? (
+              <VoiceWave className="size-3.5" />
+            ) : (
+              <ArrowUp className="size-3.5" />
+            )}
+          </span>
         </span>
       </div>
     </div>
@@ -349,7 +353,7 @@ function Window({ t }: { t: number }) {
                           <span>1m 35s</span>
                           <span>·</span>
                           <Clipboard className="size-3" />
-                          <Fork className="size-3" />
+                          <Fork className="size-3 rotate-90" />
                           <span className="ml-1">11:55 PM</span>
                         </div>
                       </>

@@ -18,6 +18,7 @@ import {
 } from "@/components/demo/split-panes";
 import { MainsStroke, Page, TerminalPanel, Web } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import homePageNarrow from "@/public/demos/browser-mains-home-narrow.webp";
 
 /**
  * The developer page's replica of the Mains window, after the app's 1.2
@@ -59,11 +60,11 @@ function WorkspaceChip() {
  * fits the narrow pane the way a live one would instead of being cropped.
  */
 const HOME_PAGE: BrowserPage = {
-  light: "/demos/browser-mains-home-narrow.webp",
-  dark: "/demos/browser-mains-home-narrow.webp",
+  light: homePageNarrow,
+  dark: homePageNarrow,
   alt: "The mains.dev home page open in a Mains browser pane",
-  width: 1120,
-  height: 2064,
+  width: homePageNarrow.width,
+  height: homePageNarrow.height,
 };
 
 /** A chat pane's body: the workspace chip over a centered transcript. */

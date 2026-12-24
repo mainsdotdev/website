@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { BRIDGE_CHATS, BRIDGE_RUN_S, BridgeWindow, type BridgeChat, type MacName } from "@/components/demo/bridge-window";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { FOCUS } from "@/components/feature-card";
-import { Apple, DeviceDesktop, DeviceLaptop } from "@/components/icons";
+import { Apple, DeviceDesktop, DeviceLaptop, DeviceMini } from "@/components/icons";
 import { useInView } from "@/hooks/useInView";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { FADE_IN_BLUR_DELAY, FADE_IN_BLUR_UP_DELAY } from "@/lib/animations";
@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 const MACS: readonly { name: MacName; Icon: typeof DeviceLaptop; wallpaper: string; notch?: boolean }[] = [
   { name: "MacBook Pro", Icon: DeviceLaptop, wallpaper: "open-sea", notch: true },
-  { name: "Mac mini", Icon: DeviceDesktop, wallpaper: "ember-sky" },
+  { name: "Mac mini", Icon: DeviceMini, wallpaper: "ember-sky" },
   { name: "iMac", Icon: DeviceDesktop, wallpaper: "pale-estuary" },
 ];
 /** How long it stays at each Mac when it goes around by itself, once. */

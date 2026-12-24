@@ -158,7 +158,9 @@ export { default as Keyboard } from "./keyboard";
 export { default as FolderGit } from "./folder-git";
 export { default as Bridge } from "./bridge";
 export { default as DeviceDesktop } from "./device-desktop";
+export { default as DeviceHome } from "./device-home";
 export { default as DeviceLaptop } from "./device-laptop";
+export { default as DeviceMini } from "./device-mini";
 
 export { default as OpenCode } from "./opencode";
 export { default as Gemini } from "./gemini";

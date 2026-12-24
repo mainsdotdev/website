@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ChatScroll } from "@/components/demo/chat-tabs";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
-import { ArrowUp, Branch, ChevronLeft, ChevronUp, Clipboard, Ellipsis, Plus } from "@/components/icons";
+import { ArrowUp, Branch, ChevronLeft, ChevronUp, Clipboard, Ellipsis, Microphone, Plus } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 /**
@@ -73,7 +73,8 @@ function Composer() {
           <span className="text-[#8e8e93]">Max</span>
         </span>
         <span className="font-semibold">Write</span>
-        <span className={cn("ml-auto flex size-10 items-center justify-center rounded-full text-white", ACCENT)}>
+        <Microphone className="ml-auto size-5" />
+        <span className={cn("flex size-10 items-center justify-center rounded-full text-white", ACCENT)}>
           <ChevronUp className="size-5.5" />
         </span>
       </div>

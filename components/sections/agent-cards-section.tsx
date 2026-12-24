@@ -372,15 +372,14 @@ export function AgentCardsSection() {
   return (
     <section aria-labelledby="agents-title" className="py-16 sm:py-24">
       <div className="mx-auto flex max-w-[84rem] flex-col gap-8 px-4 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
-        <motion.h2
-          {...FADE_IN_UP}
-          id="agents-title"
-          className="text-3xl leading-[1.1] tracking-tight sm:text-5xl"
-        >
-          <span className="text-primary-50">There&apos;s an agent for that.</span>
-          <br />
-          <span className="text-primary-400">Bring the ones you already use.</span>
-        </motion.h2>
+        <motion.div {...FADE_IN_UP}>
+          <h2 id="agents-title" className="text-3xl leading-[1.1] tracking-tight text-balance text-primary-50 sm:text-4xl">
+            There&apos;s an agent for that.
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-pretty text-primary-400">
+            Bring the ones you already use.
+          </p>
+        </motion.div>
 
         <LayoutGroup id="agent-shelves">
           <div role="tablist" aria-label="Agents and tools" className="flex flex-wrap gap-1">

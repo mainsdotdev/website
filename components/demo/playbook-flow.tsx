@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { SquareSpinner } from "@/components/demo/spinners";
-import { AssistantSteps, Chat, Check, CheckCircle, Close, Fork, Merge, TextCursor } from "@/components/icons";
+import { AssistantSteps, Chat, Check, CheckCircle, Close, TextCursor } from "@/components/icons";
 import ClockPlay from "@/components/icons/clock-play";
-import Condition from "@/components/icons/condition";
 import DocumentSparkle from "@/components/icons/document-sparkle";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { cn } from "@/lib/utils";
@@ -20,9 +19,6 @@ const KINDS = {
   prompt: { name: "Prompt", Icon: TextCursor, tint: "text-[#e07a4c]" },
   run: { name: "Run", Icon: Chat, tint: "text-[#5ea0ee]" },
   mate: { name: "Mate", Icon: AssistantSteps, tint: "text-[#34b586]" },
-  condition: { name: "Condition", Icon: Condition, tint: "text-violet-400" },
-  parallel: { name: "Parallel", Icon: Fork, tint: "text-[#5ea0ee]" },
-  merge: { name: "Merge", Icon: Merge, tint: "text-[#5ea0ee]" },
   approval: { name: "Approval", Icon: CheckCircle, tint: "text-[#d9a02f]" },
   output: { name: "Output", Icon: DocumentSparkle, tint: "text-[#e0719a]" },
 };
@@ -35,10 +31,8 @@ export type FlowStep = {
   row: number;
   text: string;
   detail?: string;
-  /** Named ways out, for a step that picks one. */
-  exits?: readonly string[];
 };
-export type FlowLink = readonly [from: string, to: string, exit?: string];
+export type FlowLink = readonly [from: string, to: string];
 export type Flow = { steps: readonly FlowStep[]; links: readonly FlowLink[] };
 export type FlowStatus = "running" | "waiting" | "done" | "rejected" | "skipped";
 
@@ -66,84 +60,104 @@ export function layFlow({ steps }: Flow, size: FlowSize) {
   };
 }
 
-const USED = "#5fc99b";
+export const USED = "#5fc99b";
+export const STEP_SURFACE = "bg-[color-mix(in_oklab,var(--color-primary-50)_8%,var(--color-primary-950))]";
 
-export function PlaybookFlow({ flow, size, status, taken }: {
+type Spot = readonly [x: number, y: number];
+
+/** A line between two steps. Its color runs along it once it is used. */
+export function FlowLine({ from, to, used, color = USED, className }: {
+  from: Spot;
+  to: Spot;
+  used: boolean;
+  color?: string;
+  className?: string;
+}) {
+  const bend = (to[0] - from[0]) * 0.5;
+  const path = `M${from[0]} ${from[1]}C${from[0] + bend} ${from[1]} ${to[0] - bend} ${to[1]} ${to[0]} ${to[1]}`;
+  return (
+    <g fill="none" strokeLinecap="round" strokeWidth={1.6}>
+      <path d={path} className={cn("stroke-primary-700 transition-opacity duration-500", className)} />
+      <motion.path
+        d={path}
+        stroke={color}
+        initial={false}
+        animate={used ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
+        transition={used ? { pathLength: { duration: 0.5, ease: "easeInOut" }, opacity: { duration: 0.05 } } : { duration: 0 }}
+      />
+    </g>
+  );
+}
+
+/** What a step is, and how it is doing, above its box. */
+export function StepName({ kind, status, className, style }: {
+  kind: keyof typeof KINDS;
+  status?: FlowStatus;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  const { name, Icon, tint } = KINDS[kind];
+  return (
+    <p style={style} className={cn("flex items-start gap-1.5 px-0.5 text-primary-100", className, "leading-5")}>
+      <Icon aria-hidden className={cn("mt-0.75 size-3.5 shrink-0", tint)} />
+      {name}
+      <span className="ml-auto flex h-5 items-center">
+        {status === "running" && <SquareSpinner className="size-3 text-primary-200" />}
+        {status === "waiting" && <span className="text-[#e5b04a]">Needs approval</span>}
+        {status === "rejected" && <span className="flex items-center gap-1 text-[#e58a8a]"><Close aria-hidden className="size-2.5" />Rejected</span>}
+        {status === "done" && <Check aria-hidden className="size-3" style={{ color: USED }} />}
+      </span>
+    </p>
+  );
+}
+
+export function PlaybookFlow({ flow, size, status }: {
   flow: Flow;
   size: FlowSize;
   status: Readonly<Record<string, FlowStatus | undefined>>;
-  /** The way out a condition picked. */
-  taken?: string;
 }) {
   const { width, height, header, text, small, clamp } = SIZES[size];
   const lay = layFlow(flow, size);
-  const byId = new Map(flow.steps.map((step) => [step.id, step]));
-  const portY = (step: FlowStep, exit?: string) => {
-    const at = exit && step.exits ? (step.exits.indexOf(exit) + 0.5) / step.exits.length : 0.5;
-    return lay.boxes.get(step.id)!.y + header + height * at;
-  };
+  const portY = (id: string) => lay.boxes.get(id)!.y + header + height / 2;
   const inputs = new Set(flow.links.map(([, to]) => to));
+  const outputs = new Set(flow.links.map(([from]) => from));
 
   return (
     <div className="relative" style={{ width: lay.width, height: lay.height }}>
-      <svg aria-hidden fill="none" strokeLinecap="round" strokeWidth={1.6} className="absolute inset-0 size-full overflow-visible">
-        {flow.links.map(([from, to, exit]) => {
-          const startX = lay.boxes.get(from)!.x + width + 4;
-          const endX = lay.boxes.get(to)!.x - 4;
-          const startY = portY(byId.get(from)!, exit);
-          const endY = portY(byId.get(to)!);
-          const bend = (endX - startX) * 0.5;
-          const path = `M${startX} ${startY}C${startX + bend} ${startY} ${endX - bend} ${endY} ${endX} ${endY}`;
-          const reached = status[from] === "done" && !!status[to] && status[to] !== "skipped" && (!exit || !taken || exit === taken);
-          return (
-            <g key={from + to}>
-              <path d={path} className={cn("stroke-primary-700 transition-opacity duration-500", status[to] === "skipped" && "opacity-40")} />
-              <motion.path
-                d={path}
-                stroke={USED}
-                initial={false}
-                animate={reached ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
-                transition={reached ? { pathLength: { duration: 0.5, ease: "easeInOut" }, opacity: { duration: 0.05 } } : { duration: 0 }}
-              />
-            </g>
-          );
-        })}
+      <svg aria-hidden className="absolute inset-0 size-full overflow-visible">
+        {flow.links.map(([from, to]) => (
+          <FlowLine
+            key={from + to}
+            from={[lay.boxes.get(from)!.x + width + 4, portY(from)]}
+            to={[lay.boxes.get(to)!.x - 4, portY(to)]}
+            used={status[from] === "done" && !!status[to] && status[to] !== "skipped"}
+            className={status[to] === "skipped" ? "opacity-40" : undefined}
+          />
+        ))}
       </svg>
 
       {flow.steps.map((step) => {
-        const { name, Icon, tint } = KINDS[step.kind];
         const now = status[step.id];
-        const plain = step.kind === "entry" || step.exits || step.kind === "parallel" || step.kind === "merge";
-        const outs = step.exits ?? (flow.links.some(([from]) => from === step.id) ? [undefined] : []);
+        const plain = step.kind === "entry";
         return (
           <div
             key={step.id}
             style={{ left: lay.boxes.get(step.id)!.x, top: lay.boxes.get(step.id)!.y, width }}
             className={cn("absolute text-left transition-opacity duration-500", now === "skipped" && "opacity-35")}
           >
-            <p style={{ height: header }} className={cn("flex items-start gap-1.5 px-0.5 text-primary-100", small, "leading-5")}>
-              <Icon aria-hidden className={cn("mt-0.75 size-3.5 shrink-0", tint)} />
-              {name}
-              <span className="ml-auto flex h-5 items-center">
-                {now === "running" && <SquareSpinner className="size-3 text-primary-200" />}
-                {now === "waiting" && <span className="text-[#e5b04a]">Needs approval</span>}
-                {now === "rejected" && <span className="flex items-center gap-1 text-[#e58a8a]"><Close aria-hidden className="size-2.5" />Rejected</span>}
-                {now === "done" && <Check aria-hidden className="size-3" style={{ color: USED }} />}
-              </span>
-            </p>
+            <StepName kind={step.kind} status={now} className={small} style={{ height: header }} />
             <div
               style={{ height }}
               className={cn(
-                "relative flex flex-col gap-1 rounded-2xl bg-[color-mix(in_oklab,var(--color-primary-50)_8%,var(--color-primary-950))] p-2 text-primary-100 outline-1 transition-[outline-color] duration-300",
+                "relative flex flex-col gap-1 rounded-2xl p-2 text-primary-100 outline-1 transition-[outline-color] duration-300", STEP_SURFACE,
                 now === "running" || now === "waiting" ? "outline-primary-50/30" : "outline-transparent",
                 plain && "justify-center px-3.5", text
               )}
             >
               {plain ? (
                 <>
-                  {step.detail && step.kind !== "entry" && <p className={cn("text-primary-500", small)}>{step.detail}</p>}
-                  <p className={cn(clamp, step.exits && "pr-14")}>{step.text}</p>
-                  {step.detail && step.kind === "entry" && <p className={cn("text-primary-500", small)}>{step.detail}</p>}
+                  <p className={clamp}>{step.text}</p>
+                  {step.detail && <p className={cn("text-primary-500", small)}>{step.detail}</p>}
                 </>
               ) : (
                 <>
@@ -154,19 +168,7 @@ export function PlaybookFlow({ flow, size, status, taken }: {
                 </>
               )}
               {inputs.has(step.id) && <Port className="left-0" />}
-              {outs.map((exit, index) => {
-                const top = `${((index + 0.5) / outs.length) * 100}%`;
-                return (
-                  <span key={exit ?? "out"}>
-                    {exit && (
-                      <span style={{ top }} className={cn("absolute right-3.5 -translate-y-1/2 transition-colors", small, exit === taken ? "text-primary-100" : "text-primary-500")}>
-                        {exit}
-                      </span>
-                    )}
-                    <Port className="left-full" top={top} />
-                  </span>
-                );
-              })}
+              {outputs.has(step.id) && <Port className="left-full" />}
             </div>
           </div>
         );
@@ -175,8 +177,9 @@ export function PlaybookFlow({ flow, size, status, taken }: {
   );
 }
 
-function Port({ className, top = "50%" }: { className: string; top?: string }) {
-  return <span aria-hidden style={{ top }} className={cn("absolute size-2 -translate-1/2 rounded-full bg-primary-500", className)} />;
+/** Where a line goes into a step, or comes out of it. */
+export function Port({ className }: { className: string }) {
+  return <span aria-hidden className={cn("absolute top-1/2 size-2 -translate-1/2 rounded-full bg-primary-500", className)} />;
 }
 
 /**
@@ -221,30 +224,4 @@ export function FlowStage({ width, height, focus, minScale = 0.8, className, chi
       </motion.div>
     </div>
   );
-}
-
-/** Steps that go at the same time, and for how long. */
-export type FlowWave = { ids: readonly string[]; ms: number };
-
-/** What a condition picks, and the steps that leaves out. */
-export type FlowChoice = { at: string; exit: string; skipped: readonly string[] };
-
-/** Runs a flow through its waves once `run` is on; reduced motion shows it finished. */
-export function useFlowRun(waves: readonly FlowWave[], run: boolean, choice?: FlowChoice) {
-  const [wave, setWave] = useState(-1);
-  const reducedMotion = usePrefersReducedMotion();
-  useEffect(() => {
-    if (!run || reducedMotion || wave >= waves.length) return;
-    const timer = setTimeout(() => setWave(wave + 1), wave < 0 ? 700 : waves[wave].ms);
-    return () => clearTimeout(timer);
-  }, [run, reducedMotion, wave, waves]);
-
-  const at = reducedMotion ? waves.length : wave;
-  const status: Record<string, FlowStatus | undefined> = {};
-  waves.forEach(({ ids }, index) => ids.forEach((id) => {
-    status[id] = index < at ? "done" : index === at ? "running" : undefined;
-  }));
-  const taken = choice && status[choice.at] === "done" ? choice.exit : undefined;
-  if (choice && taken) choice.skipped.forEach((id) => { status[id] = "skipped"; });
-  return { at, status, taken, finished: at >= waves.length };
 }

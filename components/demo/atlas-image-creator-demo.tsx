@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { ArrowUp, Bolt, ChevronDown, Gallery, Gpt, Plus, Web } from "@/components/icons";
+import { ArrowUp, Bolt, ChevronDown, Gallery, Gpt, Microphone, Plus, Web } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { ATLAS_IMAGE_TEMPLATES } from "./atlas-image-templates";
 import { ChromeTitleBar, WindowTitle } from "./dev-window-chrome";
@@ -57,7 +57,8 @@ export function AtlasImageCreatorDemo() {
                     <ChevronDown className="size-2.5 text-primary-500" />
                   </span>
                   <Bolt className="size-3.5 text-primary-400" />
-                  <a href="#try-atlas-title" aria-label="Create images with Mains" className="ml-auto flex size-6 items-center justify-center rounded-full bg-primary-100 text-primary-950 transition-colors hover:bg-primary-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+                  <Microphone aria-hidden className="-mr-1 ml-auto size-3.5" />
+                  <a href="#try-atlas-title" aria-label="Create images with Mains" className="flex size-6 items-center justify-center rounded-full bg-primary-100 text-primary-950 transition-colors hover:bg-primary-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
                     <ArrowUp className="size-3.5" />
                   </a>
                 </div>

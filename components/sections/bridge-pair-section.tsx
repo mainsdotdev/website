@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { FeatureCard, FIELD, FOCUS, PILL, RAISED } from "@/components/feature-card";
-import { Bridge, Check, DeviceDesktop, DeviceLaptop, Lock, Page } from "@/components/icons";
+import { Bridge, Check, DeviceLaptop, DeviceMini, Lock, Page } from "@/components/icons";
 import { useInView } from "@/hooks/useInView";
 import { useSteps } from "@/hooks/useSteps";
 import { FADE_IN_UP, FADE_IN_UP_DELAY } from "@/lib/animations";
@@ -71,7 +71,7 @@ const VERSIONS = [
   {
     device: "Mac mini",
     time: "9:43 AM",
-    Icon: DeviceDesktop,
+    Icon: DeviceMini,
     lines: [
       { text: "The van comes at ten.", changed: true },
       { text: "Plants go in the car, not the van." },
@@ -155,7 +155,7 @@ function CodesScreen() {
     <div ref={ref} aria-hidden className="absolute inset-x-5 top-5 bottom-40 flex flex-col text-[13px] sm:inset-x-7 sm:top-7">
       <div className="grid flex-1 content-start gap-x-3 gap-y-2.5 [grid-template-columns:1fr_1fr] sm:gap-x-4">
         <p className="flex items-center gap-1.5 pb-1 text-primary-100">
-          <DeviceDesktop className="size-4 text-primary-400" />
+          <DeviceMini className="size-4 text-primary-400" />
           Mac mini
           <span className="text-primary-500">New</span>
         </p>

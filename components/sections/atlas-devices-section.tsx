@@ -7,7 +7,7 @@ import { BridgeLine, FLIGHT_S, MacPage, PhonePage, SHARED_TODOS, type Flight } f
 import { DownloadPill } from "@/components/download-pill";
 import { FOCUS, RAISED } from "@/components/feature-card";
 import { FlatCard } from "@/components/flat-card";
-import { ArrowRight, DeviceDesktop, DeviceLaptop } from "@/components/icons";
+import { ArrowRight, DeviceLaptop, DeviceMini } from "@/components/icons";
 import { useInView } from "@/hooks/useInView";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { FADE_IN_UP } from "@/lib/animations";
@@ -130,7 +130,7 @@ export function AtlasDevicesSection() {
           linkLabel="More about Bridge"
         >
           <div ref={ref} className="absolute inset-x-5 top-5 mx-auto grid max-w-140 grid-cols-[minmax(0,1fr)_2.5rem_minmax(0,1fr)] sm:inset-x-7 sm:top-7 sm:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)]">
-            <MacPage device="Mac mini" Icon={DeviceDesktop} done={mini} onToggle={(index) => toggle("mini", index)} className="pt-13" />
+            <MacPage device="Mac mini" Icon={DeviceMini} done={mini} onToggle={(index) => toggle("mini", index)} className="pt-13" />
             <BridgeLine flights={flights} onLand={land} className="mt-34" />
             <MacPage device="MacBook Air" Icon={DeviceLaptop} done={laptop} onToggle={(index) => toggle("laptop", index)} />
           </div>

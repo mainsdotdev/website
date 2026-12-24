@@ -9,7 +9,7 @@ import { MATE_GROUPS, RELEASE_MATES, type Mate } from "@/components/demo/mates-d
 import { WindowTitle } from "@/components/demo/dev-window-chrome";
 import { Shine, SquareSpinner } from "@/components/demo/spinners";
 import { WindowFrame } from "@/components/demo/work-window";
-import { ChevronRight, Plus, VoiceWave } from "@/components/icons";
+import { ChevronRight, Microphone, Plus, VoiceWave } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
 export type MateActiveRun = {
@@ -117,6 +117,7 @@ function MateConversation({ id, mate, activeRun }: { id: string; mate: Mate; act
         <div className="flex items-center gap-2.5 rounded-full bg-(--demo-chrome) py-1.5 pr-1.5 pl-3 glass-outline">
           <Plus className="size-4 text-primary-200" />
           <span className="flex-1 text-[10px] text-primary-400">Message {mate.name}…</span>
+          <Microphone className="size-3.5 text-(--mate-ink)" />
           {isRunning ? (
             <span className="grid size-6 place-items-center rounded-full bg-primary-50 text-primary-950">
               <span className="size-2 rounded-[2px] bg-current" />

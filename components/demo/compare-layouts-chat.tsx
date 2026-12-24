@@ -1,4 +1,5 @@
-import { COMPOSER_ADD, ToolGroup } from "@/components/demo/full-access-chat";
+import { ToolGroup } from "@/components/demo/chat-turn";
+import { COMPOSER_ADD } from "@/components/demo/full-access-chat";
 import { GenerateSpinner, Shine } from "@/components/demo/spinners";
 import { AgentTurn, ChatLayout, Composer, UserTurn } from "@/components/demo/voice-chats";
 import { Bash, ChevronDown, ClaudeMark, Glob, Grep, Read } from "@/components/icons";
@@ -18,13 +19,13 @@ const COMPOSER_CONTROLS = (
     <span className="flex shrink-0 items-center gap-1 text-[10px] text-primary-50">
       <ClaudeMark className="size-3 text-[#d97757]" />
       <span>
-        Sonnet 5.5 <span className="text-primary-400">Medium</span>
+        Sonnet 5.5 <span className="text-primary-400 @max-xs:hidden">Medium</span>
       </span>
       <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
     </span>
     <span className="flex shrink-0 items-center gap-1 text-[10px] text-primary-50">
       <span aria-hidden className="text-[11px] leading-none">∞</span>
-      <span>Auto</span>
+      <span className="@max-xs:hidden">Auto</span>
       <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
     </span>
   </>

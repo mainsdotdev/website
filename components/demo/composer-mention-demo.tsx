@@ -14,6 +14,7 @@ import {
   Gpt,
   Edit,
   Goal,
+  Microphone,
   Chat,
   Pr,
   React as ReactFileIcon,
@@ -242,14 +243,17 @@ export function ComposerMentionDemo({ className }: { className?: string }) {
               <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
             </span>
             <Goal className="size-3" />
-            {/* Send while there is text; voice once the composer is empty, as in a Codex chat. */}
-            <span
-              className={cn(
-                "ml-auto flex size-6 items-center justify-center rounded-full bg-primary-50 text-primary-950 transition-transform duration-150",
-                shown === "sending" && "scale-90"
-              )}
-            >
-              {sent ? <VoiceWave className="size-3.5" /> : <ArrowUp className="size-3.5" />}
+            {/* Dictate, then send while there is text; voice once the composer is empty, as in a Codex chat. */}
+            <span className="ml-auto flex items-center gap-2">
+              <Microphone className="size-3.5 text-primary-300" />
+              <span
+                className={cn(
+                  "flex size-6 items-center justify-center rounded-full bg-primary-50 text-primary-950 transition-transform duration-150",
+                  shown === "sending" && "scale-90"
+                )}
+              >
+                {sent ? <VoiceWave className="size-3.5" /> : <ArrowUp className="size-3.5" />}
+              </span>
             </span>
           </div>
         </div>
