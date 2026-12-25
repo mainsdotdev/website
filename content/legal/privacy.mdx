@@ -1,19 +1,20 @@
 ---
 title: "Privacy Policy"
-description: "How Mains handles data on your devices, what goes to AI providers and Bridge, and how to request deletion."
-updated: "2026-11-30"
+description: "How Mains handles data on your devices, what goes to AI providers and Bridge, how shared links work, and how to delete your data."
+updated: "2026-12-25"
 ---
 
 ## In short
 
 - The mobile app pairs directly with **your computer** without a Mains account. It keeps a device credential and local copies of some of the data you view. Use **Settings → Forget this computer** to remove the pairing and its local data.
 - Your chosen **AI provider** can receive messages, attachments, conversation context and tool results. Features you enable can also send microphone audio, bookmark excerpts or previews from connected services.
+- If you [share a conversation by link](#sharing-a-conversation-by-link), anyone with the full link can read the shared messages and download the files you include without signing in. Links expire after 30 days, and you can turn them off sooner.
 - **Bridge** is optional and requires an account. Your computer encrypts the content it syncs. Bridge also processes account, device and delivery information. Email [team@mains.dev](mailto:team@mains.dev?subject=Bridge%20account%20deletion) to request account deletion.
 - The apps contain no analytics, crash-reporting or advertising SDKs. This website sets no analytics cookies.
 
 ## Who this covers
 
-Mains is built by the Mains team ("we", "us"). This policy covers mains.dev, the Mains desktop app, the iPhone and Android companions, the standalone server and web interface you run, and hosted Mains Bridge. The AI providers, code hosts and other services you connect process what they receive under their own policies.
+Mains is built by the Mains team ("we", "us"). This policy covers mains.dev, the Mains desktop app, the iPhone and Android companions, the standalone server and web interface you run, Mains Bridge and our conversation sharing service at share.mains.dev. The AI providers, code hosts and other services you connect process what they receive under their own policies.
 
 <span id="pairing-your-phone-with-your-mac" className="block scroll-mt-28" aria-hidden="true" />
 
@@ -51,6 +52,20 @@ The phone presents its device token when it opens a direct WebSocket connection.
 - **Phone → computer.** Messages, photos, documents and skills you attach, your approval responses, settings changes, and requests to view files or control a run.
 
 Production iPhone and Android builds require HTTPS for pairing and WSS for conversation traffic. Tailscale HTTPS is one way to provide a reachable encrypted endpoint. Some development builds also allow plain HTTP/WS on a local network, which leaves that traffic without TLS protection.
+
+## Sharing a conversation by link
+
+When you choose **Create link** on desktop or iPhone, your computer makes a read-only copy of the saved message text and any files you select under **Include files**. Later messages and edits don't change that copy. The link works even when your computer is offline.
+
+**Who can open the link.** Your computer encrypts the messages and files before uploading them to the sharing service, which defaults to share.mains.dev. The recipient's browser uses the key after `#` in the link to decrypt them. Anyone with the full link can open it without signing in and can forward it to others.
+
+**Public preview.** The link preview's artwork and title are public. If the preview includes your conversation title, messaging apps and other services can read and cache it without the key.
+
+**Turning off access.** Links expire after 30 days. To end access sooner, open the conversation's sharing menu and choose **Turn off link**. Deleting the original conversation also queues a request to turn off the link. If your computer cannot reach the service, the link can still work until the request succeeds or the link expires. People may still have saved copies, and other services may keep cached previews.
+
+**What the service keeps.** Our sharing service runs on [Cloudflare](https://www.cloudflare.com/privacypolicy/). Once a link expires or we disable it, we block new requests and remove the encrypted messages, files and preview data during cleanup.
+
+We keep the link ID, expiry time and a hash of your computer's publishing credential to verify who can turn off the link and prevent interrupted uploads from restoring it. We schedule these records for deletion 30 days after the link's original expiry date. To limit abuse, we use hashes of the publisher's IP address and credential to count requests and upload volume over periods of up to 24 hours.
 
 ## Optional Bridge sync on your computer
 
@@ -116,6 +131,8 @@ Skill and plugin artwork may be loaded from HTTPS image addresses supplied by yo
 **On the phone.** Settings → **Forget this computer** removes its pairing record and AI-sharing choices, along with its local Mains data, including cached conversations, drafts and in-app offline copies where supported. Reconnecting requires a new pairing. Use this option before uninstalling to explicitly remove the pairing credential. Original conversations stay on the computer. Remove exported copies from the destinations where you saved them.
 
 **On the computer.** Revoke a paired phone under **Settings → Mains Connect → Devices**. Use **Delete** to remove a conversation. Archived conversations stay in your data. On Mac, removing the app can leave data in Application Support. For a standalone server, its storage depends on your configuration.
+
+**Shared conversations.** Choose **Turn off link** in the conversation's sharing menu to stop sharing without deleting the original. See [Sharing a conversation by link](#sharing-a-conversation-by-link) for what happens to shared copies.
 
 **On Bridge.** See [Bridge retention and account deletion](#bridge-retention-and-account-deletion) for the request process and how recovery copies expire.
 
