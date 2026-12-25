@@ -9,13 +9,6 @@ import { useInView } from "@/hooks/useInView";
 import { FADE_IN_UP_DELAY } from "@/lib/animations";
 import { MAINS_DOCS_URL } from "@/lib/constants";
 
-/*
- * Bridge, Pulse, and Tasks, after Raycast's three-up: a diagram of what each
- * one does, a sentence, and its name. The cards are plain and dark; the color
- * is all in the drawings. Below `lg` the cards sit in a row that
- * scrolls sideways, so the diagrams keep their proportions.
- */
-
 type Feature = {
   name: string;
   Icon: React.FC<React.SVGProps<SVGSVGElement>>;
@@ -61,27 +54,24 @@ const FEATURES: readonly Feature[] = [
 ];
 
 export function ConnectedWorkSection() {
-  const { ref, visible } = useInView(0.2, "0px", false);
-
   return (
-    <section aria-labelledby="connected-work-title" className="py-16 sm:py-24">
+    <section aria-labelledby="connected-work-title" className="mx-auto max-w-lg px-4 py-16 sm:px-8 sm:py-24 lg:max-w-[73.5rem]">
       <h2 id="connected-work-title" className="sr-only">
         Bridge, Pulse, and Tasks
       </h2>
-      <div ref={ref} data-playing={visible} className="noscrollbar snap-x snap-mandatory scroll-pl-4 overflow-x-auto sm:scroll-pl-8">
-        <ul className="mx-auto flex w-max gap-5 px-4 sm:px-8 lg:grid lg:w-auto lg:max-w-[73.5rem] lg:grid-cols-3 lg:gap-7">
-          {FEATURES.map((feature, index) => (
-            <motion.li key={feature.name} {...FADE_IN_UP_DELAY(index * 0.06)} className="flex w-72 snap-start sm:w-76 lg:w-auto">
-              <FeatureCard feature={feature} playing={visible} />
-            </motion.li>
-          ))}
-        </ul>
-      </div>
+      <ul className="grid grid-cols-1 gap-5 lg:grid-cols-3 lg:gap-7">
+        {FEATURES.map((feature, index) => (
+          <motion.li key={feature.name} {...FADE_IN_UP_DELAY(index * 0.06)} className="flex">
+            <FeatureCard feature={feature} />
+          </motion.li>
+        ))}
+      </ul>
     </section>
   );
 }
 
-function FeatureCard({ feature, playing }: { feature: Feature; playing: boolean }) {
+function FeatureCard({ feature }: { feature: Feature }) {
+  const { ref, visible } = useInView(0.2, "0px", false);
   const { name, Icon, accent, lead, body, href, render } = feature;
   const external = href?.startsWith("https://");
   const chip = "mt-5 flex w-fit items-center gap-2 rounded-lg bg-primary-50/6 px-2.5 py-1.5 text-[0.8125rem] text-primary-100";
@@ -97,7 +87,9 @@ function FeatureCard({ feature, playing }: { feature: Feature; playing: boolean 
       // Mixed with the text color, so the lines darken on the light theme.
       style={{ "--accent": `color-mix(in oklab, ${accent} 86%, var(--color-primary-50))` } as React.CSSProperties}
     >
-      {render(playing)}
+      <div ref={ref} data-playing={visible}>
+        {render(visible)}
+      </div>
       <div className="flex flex-1 flex-col p-6 pt-5">
         <p className="text-base leading-snug text-pretty text-primary-400 lg:text-lg lg:leading-snug">
           <span className="text-primary-50">{lead}</span> {body}
