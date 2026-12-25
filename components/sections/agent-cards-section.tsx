@@ -21,6 +21,7 @@ import {
   Linear,
   Mains,
   OpenCode,
+  Pi,
   Pr,
   ProjectFolder,
   Review,
@@ -201,6 +202,15 @@ const SHELVES: readonly Shelf[] = [
             model="Antigravity"
             Icon={AntigravityColor}
           />
+        ),
+      },
+      {
+        name: "Pi",
+        description: "A minimal agent, with your own login or a local model.",
+        Icon: Pi,
+        tint: "#0d9488",
+        preview: (
+          <RunPreview prompt="Retry failed uploads" result="Edited 3 files  +64 −12" model="Pi" Icon={Pi} />
         ),
       },
     ],

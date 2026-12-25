@@ -163,6 +163,7 @@ export { default as DeviceLaptop } from "./device-laptop";
 export { default as DeviceMini } from "./device-mini";
 
 export { default as OpenCode } from "./opencode";
+export { default as Pi } from "./pi";
 export { default as Gemini } from "./gemini";
 export { default as Code } from "./code";
 
