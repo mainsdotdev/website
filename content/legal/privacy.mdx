@@ -1,88 +1,152 @@
 ---
 title: "Privacy Policy"
-description: "How Mains handles your data: pairing, what stays on your phone and Mac, what reaches the AI provider you choose, and how to delete all of it."
-updated: "2026-10-02"
+description: "How Mains handles data on your devices, what goes to AI providers and Bridge, how shared links work, and how to delete your data."
+updated: "2026-12-25"
 ---
 
 ## In short
 
-- Mains has no accounts and no servers in the path of your data. The iPhone app talks to **your own Mac**, and your Mac talks to the **AI provider you choose**, under your own account with that provider.
-- Pairing puts exactly one credential on your phone — a device token for that Mac — and it lives in the iOS Keychain.
-- Everything the phone shows is a local copy of what your Mac holds. **Settings → Forget this Mac** deletes all of it.
-- Your prompts, the skills you attach and the files an agent works on go to the selected AI provider from your Mac, and on the phone only after you tap **Allow & Send** the first time.
-- Neither app contains analytics, crash-reporting or advertising SDKs. This website sets no analytics cookies.
+- The mobile app pairs directly with **your computer** without a Mains account. It keeps a device credential and local copies of some of the data you view. Use **Settings → Forget this computer** to remove the pairing and its local data.
+- Your chosen **AI provider** can receive messages, attachments, conversation context and tool results. Features you enable can also send microphone audio, bookmark excerpts or previews from connected services.
+- If you [share a conversation by link](#sharing-a-conversation-by-link), anyone with the full link can read the shared messages and download the files you include without signing in. Links expire after 30 days, and you can turn them off sooner.
+- **Bridge** is optional and requires an account. Your computer encrypts the content it syncs. Bridge also processes account, device and delivery information. Email [team@mains.dev](mailto:team@mains.dev?subject=Bridge%20account%20deletion) to request account deletion.
+- The apps contain no analytics, crash-reporting or advertising SDKs. This website sets no analytics cookies.
 
 ## Who this covers
 
-Mains is built by the Mains team ("we", "us"). This policy covers the website at mains.dev, **Mains for Mac** (the desktop app) and **Mains for iPhone** (the companion app on the App Store). It does not cover the AI providers, code hosts and other services you connect to Mains — they process what you send them under their own policies, linked below.
+Mains is built by the Mains team ("we", "us"). This policy covers mains.dev, the Mains desktop app, the iPhone and Android companions, the standalone server and web interface you run, Mains Bridge and our conversation sharing service at share.mains.dev. The AI providers, code hosts and other services you connect process what they receive under their own policies.
 
-## Pairing your phone with your Mac
+<span id="pairing-your-phone-with-your-mac" className="block scroll-mt-28" aria-hidden="true" />
 
-The iPhone app is a native companion for Mains running on your Mac app, and the Mac is the only thing it ever connects to.
+## Pairing your phone with your computer
 
-1. On the Mac you turn on network access — on your local network, or over Tailscale with HTTPS. The Mac shows a **pairing code** as a QR code. The code is single-use and expires.
-2. The phone scans the code and presents it to the Mac directly. The Mac answers with a **device token** made for that phone alone, together with its own name and the addresses it can be reached at.
-3. From then on the phone opens a connection to the Mac with that token. The Mac keeps a list of paired devices and can **revoke** any of them; a revoked phone is refused at its next connection and shows "Refused" in Settings.
+The mobile app is a companion for Mains running on your computer. Direct pairing sends the pairing code and device token directly to the Mains instance you choose.
 
-No pairing code, token or address ever passes through Mains — there is nothing at Mains to pass it through.
+1. Enable a reachable HTTPS endpoint on the computer, for example through Tailscale HTTPS. Mains displays a single-use **pairing code** that expires after five minutes.
+2. When you scan the QR code or paste its link, the phone sends the code to the computer. The computer returns a **device token** specific to that pairing, along with its name and connection addresses.
+3. The phone uses that token to connect. You can revoke it in the computer's device settings. The phone then needs a new pairing to reconnect.
 
 ## What the phone stores, and where
 
-**In the Keychain.** The pairing record: the name and addresses of the Mac, this phone's device id, the device token, the pairing date, and the app and protocol version running on the Mac. It is stored with the "accessible after first unlock" protection class, so the app can reconnect once the phone has been unlocked after a restart. It never leaves the Keychain except to open the connection.
+**Pairing credentials.** The phone saves the computer's name and addresses, the paired device ID and token, the pairing date, and app and protocol versions. On iPhone the pairing record lives in the iOS Keychain with after-first-unlock protection. On Android it lives in encrypted device storage. The app presents the token to the paired computer to authenticate.
 
-**In a local database.** A copy of what your Mac has shown the phone, kept in a SQLite database inside the app's sandbox: your spaces, projects and workspaces (names, branches, the size of the last diff), your runs and their transcripts — the prompts you wrote, the agent's messages, tool calls with their inputs and outputs, errors — pending approvals, provider settings and model lists, skills and commands, your model choice, and the AI data-sharing decisions you have made.
+**Recent conversations and preferences.** The app saves a limited local snapshot of recent conversations and the spaces, projects and workspaces it displays. This may include messages, tool-call history, file references, connection timestamps and selected conversation settings. Display preferences and your AI data-sharing choices are also stored on the device. Temporary live activity, pending decisions, provider catalogues and queued messages are held in memory rather than saved as a permanent history of their own.
 
-**In memory and in the cache folder.** Images an agent produced are fetched from the Mac on demand, scaled down there, and held in memory for the session. Sharing an image writes a copy to the app's cache folder, which iOS may clear at any time.
+**Unsent drafts.** The app saves unsent message text in protected local storage, scoped to the paired computer and conversation or new-chat draft. Sending or clearing a draft removes its saved text. Draft attachments and queued message content are not saved as part of that text draft. These saved draft files are excluded from device backups.
 
-Nothing is stored anywhere else. There is no iCloud sync and no Mains cloud.
+**Images, documents and attachments.** The phone fetches images and supported files from the paired computer as needed and uses temporary storage for previews. On iPhone builds that offer **Keep Offline**, you can save a separate copy in the app's local cache and remove it in **Settings → Offline files**. Copies you export to Files, Photos or another app are managed by that destination.
 
-## Between your phone and your Mac
+**Photos, camera and selected files.** Camera access is requested for scanning a pairing QR code or taking a photo you choose to attach. Opening the Photos attachment panel requests access to your photo library and displays only the photos allowed by your permission choice. Only photos you add are attached to a message; browsing the grid does not send those photos to an AI provider. The selected attachment is prepared for the message, and a photo stored only in iCloud may need to be downloaded by the system. The Files picker reads the documents you select. You can change photo and camera permissions in the device's Settings.
 
-The phone and the Mac talk over a direct WebSocket connection; the device token is presented in the handshake. What travels:
+**Microphone.** Where iPhone message dictation is available, speech is transcribed on the device. The resulting text becomes part of your draft and is shared if you send it. Live voice has a separate data flow, described below.
 
-- **Mac → phone:** runs, transcripts, tool calls, approval requests, workspaces, projects, spaces, provider settings and model lists, skills and commands, and — on request — scaled-down copies of images the agent produced.
-- **Phone → Mac:** the prompts you write and the skills you attach, your answers to approval requests, model and run-setting changes, requests to stop or fork a run, and requests for images.
+The mobile app does not use iCloud to synchronize conversations. Its direct connection is separate from optional Bridge sync on your computer.
 
-On your local network the connection is a plain WebSocket: it is only as private as your Wi‑Fi. Over Tailscale the traffic is end-to-end encrypted between your devices, and Tailscale HTTPS adds TLS on top; we recommend it for anything beyond your home network.
+<span id="between-your-phone-and-your-mac" className="block scroll-mt-28" aria-hidden="true" />
 
-The "Relay" screen in the Mac app connects to **your own machines** — another Mac over a direct URL or an SSH tunnel — not to a service run by Mains. Mains operates no relay, proxy or cloud in the path of this data.
+## Between your phone and your computer
+
+The phone presents its device token when it opens a direct WebSocket connection.
+
+- **Computer → phone.** Conversations, transcripts, tool calls, approval requests, workspaces, projects, spaces, provider settings, model lists, skills and commands, plus requested diffs, images, files and Atlas items where supported.
+- **Phone → computer.** Messages, photos, documents and skills you attach, your approval responses, settings changes, and requests to view files or control a run.
+
+Production iPhone and Android builds require HTTPS for pairing and WSS for conversation traffic. Tailscale HTTPS is one way to provide a reachable encrypted endpoint. Some development builds also allow plain HTTP/WS on a local network, which leaves that traffic without TLS protection.
+
+## Sharing a conversation by link
+
+When you choose **Create link** on desktop or iPhone, your computer makes a read-only copy of the saved message text and any files you select under **Include files**. Later messages and edits don't change that copy. The link works even when your computer is offline.
+
+**Who can open the link.** Your computer encrypts the messages and files before uploading them to the sharing service, which defaults to share.mains.dev. The recipient's browser uses the key after `#` in the link to decrypt them. Anyone with the full link can open it without signing in and can forward it to others.
+
+**Public preview.** The link preview's artwork and title are public. If the preview includes your conversation title, messaging apps and other services can read and cache it without the key.
+
+**Turning off access.** Links expire after 30 days. To end access sooner, open the conversation's sharing menu and choose **Turn off link**. Deleting the original conversation also queues a request to turn off the link. If your computer cannot reach the service, the link can still work until the request succeeds or the link expires. People may still have saved copies, and other services may keep cached previews.
+
+**What the service keeps.** Our sharing service runs on [Cloudflare](https://www.cloudflare.com/privacypolicy/). Once a link expires or we disable it, we block new requests and remove the encrypted messages, files and preview data during cleanup.
+
+We keep the link ID, expiry time and a hash of your computer's publishing credential to verify who can turn off the link and prevent interrupted uploads from restoring it. We schedule these records for deletion 30 days after the link's original expiry date. To limit abuse, we use hashes of the publisher's IP address and credential to count requests and upload volume over periods of up to 24 hours.
+
+## Optional Bridge sync on your computer
+
+Bridge is an optional service that syncs conversations, Atlas pages and files between approved computers. If the computer paired with your phone uses Bridge, it can sync content received from the phone according to that computer's Bridge settings.
+
+### What Bridge processes
+
+- **Encrypted sync content.** Your computer encrypts chat and Atlas content and files before upload. Bridge stores encrypted content and wrapped encryption keys. Your recovery code and the plaintext key that decrypts your content stay under your control.
+- **Accounts and sign-in.** Bridge uses your name, email address, email verification status, account ID and sign-in records to manage access. If you sign in with GitHub, we use the account information GitHub shares during sign-in. For email-and-password sign-in, we store a salted password hash. We use [Resend](https://resend.com/legal/privacy-policy) to deliver account emails such as verification links, sign-in links, password resets and beta invitations. Resend receives the recipient address and the message needed for delivery.
+- **Devices and operations.** Bridge uses device names and identifiers, public keys, approval and last-seen information, routing identifiers, file sizes, timestamps and storage usage to authorize devices, deliver updates and enforce quotas. Sign-in uses browser session cookies. The service uses request information such as IP addresses for security and abuse prevention. Bridge runs on [Cloudflare infrastructure](https://www.cloudflare.com/privacypolicy/).
+
+### Bridge retention and account deletion
+
+Bridge keeps account and device information while it is needed to operate your account, and encrypted sync content while it is stored in the service. Turning off sync for a project stops new changes from that project being uploaded. Signing out or revoking a Bridge device stops that device's access. Copies already synced can remain on the service and on other devices. An expired plan or beta grant can stop new uploads while existing synced data remains available to approved devices.
+
+When deleted file data is removed from active storage, encrypted file parts may remain in a deletion archive for 35 days from archiving. Encrypted disaster-recovery backups can contain account records and synced data. The ordinary backup retention period is 35 days, and Bridge can retain the last successful backup longer if no newer backup is available.
+
+To request deletion of your Bridge account and its associated hosted data, email [team@mains.dev](mailto:team@mains.dev?subject=Bridge%20account%20deletion) from the email address on your Bridge account if you can. You can also ask to delete specific Bridge data without closing the whole account. We may ask you to verify ownership and clarify the scope of the request. Keep your password, device tokens and recovery code private.
+
+An account deletion request covers the Bridge sign-in and hosted data associated with that account. Any copies held in the recovery archive or backups age out under the periods above. We may also retain limited records where required by law or legitimately needed for security or to handle a dispute. Local chats, files and exports on your computers or phone are managed on those devices. AI providers handle deletion of the data they received under their own policies.
 
 ## What reaches the AI provider
 
-Runs are executed on your Mac by the provider's own tooling, under your own account with that provider: **Claude Code** (Anthropic), **Codex** (OpenAI), **GitHub Copilot** (GitHub / Microsoft) or **Cursor** (Anysphere). To complete a request, your Mac sends the provider:
+The agent runs on your computer under the provider account you configure. [Claude Code](https://www.anthropic.com/legal/privacy), [Codex](https://openai.com/policies/privacy-policy/), [GitHub Copilot](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [Cursor](https://cursor.com/privacy) use their respective services. OpenCode uses the model provider you selected in OpenCode, such as Anthropic, OpenAI or [OpenCode Zen](https://opencode.ai/legal/privacy-policy). Some tools, including Copilot and Cursor, can route requests to the model provider selected for the session.
 
-- your message and the chat history of the run;
-- the skills and instructions you attach;
-- the files, workspace context and tool results the agent reads or produces while it works;
-- Mains' own instructions for the mode the run is in, and a short request to generate a title for the run.
+### Conversations and attachments
 
-What a provider keeps, for how long, and whether it trains on it is governed by that provider's policy: [Anthropic](https://www.anthropic.com/legal/privacy), [OpenAI](https://openai.com/policies/privacy-policy/), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [Cursor](https://cursor.com/privacy).
+Depending on the request and the permissions you grant, the provider can receive:
 
-On the phone, the first time you send to a given provider from a given Mac, Mains shows an **AI data sharing** sheet listing exactly this. Nothing is sent until you tap **Allow & Send**. Your decision is stored on the phone, per Mac and provider, and can be reviewed or withdrawn in the app.
+- Your message, conversation history, and attached instructions or skills.
+- Photos, documents, page content or other context you attach. A Lens capture you include can contain a screenshot and readable text from the selected window, depending on the permissions you granted on macOS.
+- Files, workspace context, and inputs and results from tools or connected services that the agent uses during the task.
+- Instructions for the Mains mode you selected and requests to generate a conversation title.
 
-## Other connections your Mac makes
+### Voice, Atlas and background features
 
-- **Code hosts and trackers you connect** — GitHub, GitLab, Linear, Jira, Asana, Notion, Slack and others. Their credentials are stored on the Mac and used only to fetch or link the items you ask for.
-- **Update checks.** The Mac app checks Mains' GitHub releases for new versions; that request carries your app version and platform.
+- **Live voice.** If you start Codex voice on a build that offers it, microphone audio goes to OpenAI during the call. The call can use conversation context, and transcripts can become part of the conversation history. This applies to the desktop voice feature and to iPhone builds that include GPT Live.
+- **Atlas bookmarks.** The computer fetches the page and preview resources for a bookmark. If you enable automatic tagging, the selected model receives the URL, title, description, text excerpt and existing tag names to help classify it.
+- **Home Cards and routines.** Where Home Cards is available, enabling Codex preparation can send short previews from selected connected services, such as email, calendars or issue trackers, for rankings, summaries and illustrations. A scheduled routine you enable can send its configured prompt, instructions and the context it uses to its selected provider when it runs in the background.
+
+### Your choices and provider retention
+
+When you send a chat message from the phone, Mains checks your saved permission for that computer and provider. If there is no saved permission, it asks you to choose **Allow & Send**. Your choice is stored on the phone, where you can review or withdraw it in **Settings → AI Data Sharing**. Optional features such as Home Cards, automatic tagging or routines have their own controls where available.
+
+External AI services may retain prompts, attachments, responses and account information. Retention, deletion and any use for training depend on the provider, product and account settings. Use the provider's controls to manage what it already received. Mains does not sell your prompts or attachments or use them for advertising.
+
+## Other connections from your phone
+
+Skill and plugin artwork may be loaded from HTTPS image addresses supplied by your computer’s catalogue. Those image hosts receive ordinary network request information, such as your IP address, but the app does not send them your chat history or pairing token. Links to privacy policies, support or other websites open at your request; those sites apply their own privacy and server-log practices.
+
+**Demo Mode** uses bundled sample conversations and simulated activity on the phone. It does not contact a computer or AI service and does not grant real provider consent. Opening an external link or choosing to share a sample file uses the destination you select.
+
+<span id="other-connections-your-mac-makes" className="block scroll-mt-28" aria-hidden="true" />
+
+## Other connections your computer makes
+
+- **Connected services.** Credentials managed by Mains are stored on your computer. Mains and the provider tooling use the services you connect for the actions and background features you enable.
+- **Mac update checks.** The app checks for new GitHub releases using Electron's update service. The request includes the app version, platform and architecture.
 - **Tailscale**, if you turn it on, under [Tailscale's policy](https://tailscale.com/privacy-policy).
 
 ## Deleting your data
 
-**On the phone.** Settings → **Forget this Mac** removes the Keychain record and the entire local database for that Mac — spaces, runs, transcripts, tool calls, approvals, settings and consents — in one step. Reconnecting requires a new pairing. Deleting the app removes everything, including the cache folder.
+**On the phone.** Settings → **Forget this computer** removes its pairing record and AI-sharing choices, along with its local Mains data, including cached conversations, drafts and in-app offline copies where supported. Reconnecting requires a new pairing. Use this option before uninstalling to explicitly remove the pairing credential. Original conversations stay on the computer. Remove exported copies from the destinations where you saved them.
 
-**On the Mac.** Revoke a phone under Relay. Runs can be archived or deleted in the app; the app's own data on the Mac lives in its Application Support folder and goes with the app. What you have already sent to an AI provider is held by that provider under its own policy.
+**On the computer.** Revoke a paired phone under **Settings → Mains Connect → Devices**. Use **Delete** to remove a conversation. Archived conversations stay in your data. On Mac, removing the app can leave data in Application Support. For a standalone server, its storage depends on your configuration.
+
+**Shared conversations.** Choose **Turn off link** in the conversation's sharing menu to stop sharing without deleting the original. See [Sharing a conversation by link](#sharing-a-conversation-by-link) for what happens to shared copies.
+
+**On Bridge.** See [Bridge retention and account deletion](#bridge-retention-and-account-deletion) for the request process and how recovery copies expire.
 
 ## Analytics, tracking and advertising
 
-**The apps:** none. No analytics SDK, no crash reporter, no advertising identifier, no fingerprinting. The apps never contact Mains, because there is no Mains service to contact.
+**The apps:** no analytics SDK, no crash reporter, no advertising identifier and no fingerprinting. Direct mobile pairing communicates with your own computer. Optional Bridge account and sync requests communicate with the Bridge service as described above.
 
 **The website:** we use [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/) to count visits. It is cookieless: it does not set cookies, use browser storage or fingerprint you, and it does not track you across sites. Cloudflare receives the visited page (without query strings), timestamp, referrer, browser and device type, and page-load performance timings. See [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/). Our hosting provider also keeps ordinary server logs (IP address, user agent, requested page) for security and operations.
 
-**When you write to us** — at team@mains.dev or through a form on this site — we receive what you send, such as your email address, and use it only to reply.
+**When you write to us**, we receive your contact details and the information you include. We use them to respond and handle your support or privacy request.
 
 ## Security
 
-Every phone gets its own token; tokens live in the Keychain; the Mac can revoke any device at any time; pairing codes are single-use and expire; the Mac refuses to accept connections from outside the machine without a token. For access beyond your home network, use Tailscale HTTPS. If you find a vulnerability, write to team@mains.dev and we will respond as quickly as we can.
+Every pairing has its own device token. Pairing codes expire after use or after five minutes. The computer validates tokens for mobile requests and can revoke them. If you find a vulnerability, email [team@mains.dev](mailto:team@mains.dev).
 
 ## Children
 
@@ -90,8 +154,8 @@ Mains is not directed to children under 13, or under the age of digital consent 
 
 ## Changes to this policy
 
-The date at the top is when this page last changed. Material changes are called out in the release notes of the version that makes them.
+The date at the top shows when this policy was last updated. We may tell you about material changes in release notes or through the affected service.
 
 ## Contact
 
-Questions about this policy: [team@mains.dev](mailto:team@mains.dev).
+Email [team@mains.dev](mailto:team@mains.dev) with questions about this policy or to exercise privacy rights available under applicable law, such as requesting access, correction or deletion of personal data we hold.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Confetti, type ConfettiHandle } from "@/components/demo/confetti";
 import { MockupSoundContext } from "@/components/demo/mockup-sound";
 import { MockupActiveContext } from "@/components/demo/pr-flow";
@@ -10,18 +10,20 @@ import { Shine } from "@/components/demo/spinners";
 import { WorkWindow } from "@/components/demo/work-window";
 import {
   ArrowUp,
-  Attach,
+  Plus,
   BoltFill,
   BrowserCursor,
   ChevronDown,
   Clipboard,
-  Codex,
+  Gpt,
   Fork,
   Goal,
+  Microphone,
   Mains,
   VoiceWave,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
  * A Codex chat in Mains' Work mode driving the Mac through Computer Use,
@@ -246,10 +248,10 @@ function Composer({ typed, phase }: { typed: number; phase: "typing" | "running"
         <kbd className="absolute top-2.5 right-3 font-sans text-[8px] text-primary-400">⌘ ⇧ P to focus</kbd>
       </div>
       <div className="flex items-center gap-3 px-3.5 pt-2.5 text-[10px] text-primary-200">
-        <Attach className="size-3" />
+        <Plus className="size-3" />
         <span className="flex items-center gap-1">
-          <Codex className="size-3" />
-          <span className="text-primary-50">GPT 6.1 Sol</span>
+          <Gpt className="size-3" />
+          <span className="text-primary-50">GPT 6.3 Astra</span>
           <span className="text-primary-400">Extra High</span>
           <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
         </span>
@@ -266,14 +268,17 @@ function Composer({ typed, phase }: { typed: number; phase: "typing" | "running"
           </span>
           Plugins
         </span>
-        <span className="ml-auto flex size-6 items-center justify-center rounded-full bg-primary-50 text-primary-950">
-          {phase === "running" ? (
-            <span className="size-2 rounded-xs bg-primary-950" />
-          ) : phase === "done" ? (
-            <VoiceWave className="size-3.5" />
-          ) : (
-            <ArrowUp className="size-3.5" />
-          )}
+        <span className="ml-auto flex items-center gap-2">
+          <Microphone className="size-3.5 text-primary-300" />
+          <span className="flex size-6 items-center justify-center rounded-full bg-primary-50 text-primary-950">
+            {phase === "running" ? (
+              <span className="size-2 rounded-xs bg-primary-950" />
+            ) : phase === "done" ? (
+              <VoiceWave className="size-3.5" />
+            ) : (
+              <ArrowUp className="size-3.5" />
+            )}
+          </span>
         </span>
       </div>
     </div>
@@ -348,7 +353,7 @@ function Window({ t }: { t: number }) {
                           <span>1m 35s</span>
                           <span>·</span>
                           <Clipboard className="size-3" />
-                          <Fork className="size-3" />
+                          <Fork className="size-3 rotate-90" />
                           <span className="ml-1">11:55 PM</span>
                         </div>
                       </>
@@ -463,7 +468,7 @@ function Run({ shown, audio, reducedMotion }: { shown: boolean; audio: HTMLAudio
 export function ComputerUseDemo({ className }: { className?: string }) {
   const shown = useContext(MockupActiveContext);
   const { audio, replay } = useContext(MockupSoundContext);
-  const reducedMotion = useReducedMotion() ?? false;
+  const reducedMotion = usePrefersReducedMotion();
 
   return (
     <div className={cn("relative", className)}>

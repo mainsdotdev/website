@@ -1,0 +1,52 @@
+---
+title: "Bridge goes post-quantum, plus Antigravity and app installs"
+date: 2026-12-08
+description: "Use Google Antigravity in Code, group chats across projects, and install apps built in chat. The iPhone beta adds GPT Live, and Bridge rotates keys when you remove a device."
+author: "Mains Team"
+tags: ["changelog", "release", "product"]
+published: true
+version: "1.1.0"
+---
+
+Mains 1.1.0 adds Google Antigravity and chat sections to Code, and gives the small apps you build with an agent their own window. The iPhone beta adds GPT Live for Codex and Home Cards for Claude Code.
+
+### code with Antigravity
+
+Install Antigravity CLI 1.5.1 or later on the computer running Mains, then sign in with `agy acp --login`. Choose **Antigravity** when you start a Code chat. The composer shows the models and permission modes available from your CLI. Follow edits and tool activity in the conversation, and answer approval requests as they come up.
+
+### group Code chats across projects
+
+Open a chat's menu and choose **Section → New section…** to group conversations by what you're working on, even when they belong to different projects. Move a chat to another section from the same menu. Pin the chats you reach for most to put them in **Pinned** above the project list.
+
+### install apps from chat
+
+In Code or Work, ask Codex or Claude Code to build a small app, such as a timer or calculator. Open the HTML preview and choose **Install as app** to run it in its own window. Find it again under **Installed apps** in the sidebar.
+
+Use **Edit in Codex** or **Edit in Claude** from the app's menu to request changes, then review the new preview and choose **Update app**. In **App settings**, you can change its name and icon, keep its window on top, or allow desktop notifications.
+
+### see Codex follow-ups and hooks
+
+On desktop, Mains can suggest your next message after a Codex reply when the CLI supports it. Send the suggestion as written or edit it in the composer first. You can turn this off under **Settings → Codex → Follow-up suggestions**.
+
+Open **Settings → Codex → Hooks** to see which hooks are configured globally or for a workspace and turn editable hooks on or off.
+
+### talk to Codex on iPhone
+
+Tap the waveform on Codex Home or in an eligible conversation to start **GPT Live**. The call opens in **Focus**. Switch to **Conversation** to see the transcript as you talk. GPT Live uses the Codex account on your paired computer and asks before sharing microphone audio and call context with OpenAI.
+
+**Home Cards** now also work with Claude Code. In **Settings → Providers → Claude Code → Home Cards**, choose a model and connected sources, then turn on **Prepare Home Cards**. Cards can surface assigned Jira issues, upcoming calendar events, or inbox messages that need a reply.
+
+### Bridge rotates keys when a device leaves
+
+Bridge uses hybrid post-quantum encryption to share content keys and post-quantum signatures to verify synced changes. When you remove a device or replace your recovery code, Bridge uses a fresh key for new synced content.
+
+If you set up Bridge before this update, update the computers you sync and sign in again under **Settings → Bridge**. Save the new recovery code from the first computer and approve the others again. Self-hosted setups need matching hub and client versions and fresh Bridge account storage.
+
+### smaller changes
+
+- Choose **skills, plugins, and MCP servers** as you create a Mate. Open recent conversations from the Mate's sidebar menu.
+- **Search Settings** by option name. Under **Appearance → Tab style**, you can now choose rectangular or rounded tabs.
+- Codex's **Web Search** preference now applies when you start, resume, or fork a chat. The desktop voice picker groups voices by language.
+- On iPhone, **Settings → Providers** shows CLI versions, account details, and usage where available. You can also change Claude Code's output style there.
+- The **folder picker** remembers the last directory you selected, and workspace diffs refresh when you open the right panel.
+- The desktop app now runs on **Electron 45**.

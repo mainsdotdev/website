@@ -10,11 +10,18 @@ import {
 } from "@/lib/voice-orb-renderer";
 import { cn } from "@/lib/utils";
 
-/** How fast each style's surface flows, the app's `ORB_FLOW_SPEED`. */
-const ORB_FLOW_SPEED: Record<VoiceOrbStyle, number> = { cloud: 1, sphere: 2, aurora: 2.4 };
+/** How fast each style's surface flows while idle, and what speech adds: the apps' `ORB_FLOW_SPEED`. */
+const ORB_FLOW: Record<VoiceOrbStyle, readonly [idle: number, speech: number]> = {
+  cloud: [0.4, 4.2],
+  sphere: [0.8, 8.4],
+  aurora: [0.96, 10.08],
+  water: [1.1, 8.4],
+};
 
-const isOrbStyle = (value: string | undefined): value is VoiceOrbStyle =>
-  value === "cloud" || value === "sphere" || value === "aurora";
+/** Where Water's surface stands when it doesn't move. */
+const STILL_WATER_FLOW = 21;
+
+const isOrbStyle = (value: string | undefined): value is VoiceOrbStyle => value !== undefined && value in ORB_FLOW;
 
 /**
  * Stands in for a live call without asking for a microphone: short, uneven
@@ -32,7 +39,8 @@ export function ambientVoiceLevels(timeMs: number): VoiceOrbLevels {
  * Sphere unless `orbStyle` says otherwise. Colours come from the
  * `--color-voice-orb-*` tokens on `.voice-orb`; the static CSS sphere
  * underneath shows through with reduced motion, without WebGL, and before the
- * first frame.
+ * first frame. Water, the iPhone app's own style, has no such double: its
+ * outline moves, so under reduced motion it draws a single still frame.
  *
  * `getLevels` must be stable: a new function restarts the renderer. A new
  * `orbStyle` doesn't: like the app, it only updates the shader's uniform, so
@@ -41,10 +49,13 @@ export function ambientVoiceLevels(timeMs: number): VoiceOrbLevels {
 export function VoiceOrb({
   getLevels = ambientVoiceLevels,
   orbStyle = "sphere",
+  tracksScale = false,
   className,
 }: {
   getLevels?: (timeMs: number) => VoiceOrbLevels;
   orbStyle?: VoiceOrbStyle;
+  /** For an orb whose parent scales it while it runs: the resolution follows its size on screen. */
+  tracksScale?: boolean;
   className?: string;
 }) {
   const orbRef = useRef<HTMLSpanElement>(null);
@@ -54,7 +65,9 @@ export function VoiceOrb({
   useEffect(() => {
     const orb = orbRef.current;
     const canvas = canvasRef.current;
-    if (!orb || !canvas || reducedMotion) return;
+    if (!orb || !canvas) return;
+    const still = reducedMotion;
+    if (still && orb.dataset.orbStyle !== "water") return;
 
     let renderer: ReturnType<typeof createVoiceOrbRenderer>;
     let frame: number | undefined;
@@ -77,11 +90,22 @@ export function VoiceOrb({
     function draw(time: number) {
       frame = undefined;
       if (disposed || lost || !visible || document.hidden || !renderer) return;
+      if (still) {
+        renderer.draw(STILL_WATER_FLOW, { input: 0, output: 0 });
+        canvas!.style.opacity = "1";
+        return;
+      }
       const elapsed = previousTime === undefined ? 0 : Math.min(0.05, (time - previousTime) / 1000);
       previousTime = time;
+      if (tracksScale) {
+        const pixels = measure();
+        // Only past a fifth, so a small bounce doesn't reallocate every frame.
+        if (Math.abs(pixels - canvas!.width) > canvas!.width / 5) canvas!.width = canvas!.height = pixels;
+      }
       const levels = getLevels(time);
       // Integrate speed so a change in level cannot jump the surface's position.
-      flow += elapsed * (0.4 + Math.max(levels.input, levels.output) * 4.2) * ORB_FLOW_SPEED[currentStyle()];
+      const [idle, speech] = ORB_FLOW[currentStyle()];
+      flow += elapsed * (idle + Math.max(levels.input, levels.output) * speech);
       renderer.draw(flow, levels);
       canvas!.style.opacity = "1";
       frame = requestAnimationFrame(draw);
@@ -90,11 +114,17 @@ export function VoiceOrb({
       if (disposed || lost || !visible || document.hidden || !renderer || frame !== undefined) return;
       frame = requestAnimationFrame(draw);
     }
-    function resize() {
+    function measure() {
+      // A still frame isn't drawn again when its parent scales it, so it has to suit every size.
+      if (still && tracksScale) return 384;
       // The visual size, so a mockup scaled by a transform still renders sharp.
       const size = orb!.getBoundingClientRect().width;
-      const pixels = Math.min(256, Math.max(1, Math.round(size * Math.min(window.devicePixelRatio || 1, 2))));
-      canvas!.width = canvas!.height = pixels;
+      return Math.min(tracksScale ? 512 : 256, Math.max(1, Math.round(size * Math.min(window.devicePixelRatio || 1, 2))));
+    }
+    function resize() {
+      canvas!.width = canvas!.height = measure();
+      // Resizing clears a still frame, and nothing else would draw it again.
+      if (still) resume();
     }
     function initialize() {
       const palette = readVoiceOrbPalette(orb!);
@@ -147,7 +177,7 @@ export function VoiceOrb({
       renderer?.dispose();
       canvas.style.opacity = "0";
     };
-  }, [getLevels, reducedMotion]);
+  }, [getLevels, tracksScale, reducedMotion]);
 
   return (
     <span

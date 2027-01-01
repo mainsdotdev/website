@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { MotionConfig, motion } from "framer-motion";
-import { ArrowUp, Attach, Brain, Chat, Edit, Minus } from "@/components/icons";
+import { ArrowUp, Brain, Chat, Edit, Minus, Plus } from "@/components/icons";
 
 /**
  * The app's floating chat (`floating-chat-overlay.tsx`), for mockups: a chat
@@ -104,13 +104,13 @@ export function FloatingChat({
   );
 }
 
-/** The floating chat's compact composer: attach, the field, effort and permission, send. */
+/** The floating chat's compact composer: add, the field, effort and permission, send. */
 export function FloatingChatComposer() {
   return (
     <div className="flex items-center gap-2 rounded-2xl px-2.5 py-1.5 text-primary-300 glass-outline">
-      <Attach className="size-3 shrink-0" />
+      <Plus className="size-3 shrink-0" />
       <span className="min-w-0 flex-1 truncate text-[9px] text-primary-400">
-        Ask a follow-up, use @ or / for commands, files, plugins, and skills
+        Ask a follow-up, @ to mention, / for commands
       </span>
       <Brain className="size-3 shrink-0" />
       <Edit className="size-3 shrink-0" />

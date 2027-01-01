@@ -1,29 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
-import { DiffStat } from "@/components/demo/diff-stat";
-import { NavigationRail, type IconComponent } from "@/components/demo/navigation-rail";
+import { CLAUDE_ICON, CODEX_ICON, DevSidebar, sidebarProjects } from "@/components/demo/dev-window-chrome";
+import type { IconComponent } from "@/components/demo/navigation-rail";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { Shine, SquareSpinner } from "@/components/demo/spinners";
-import {
-  ArrowUp,
-  Attach,
-  ClaudeMark,
-  Codex,
-  Copilot,
-  Cursor,
-  Document,
-  Home,
-  Layers,
-  MainsStroke,
-  Project,
-  World,
-} from "@/components/icons";
+import { AntigravityColor, ChevronDown, ClaudeMark, Cursor, Gpt, Plus } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
- * The bottom-left corner of the Mains window: the sidebar with its
+ * The bottom-left corner of the Mains window: the 1.2 sidebar with its
  * background-runs dock, after the app's `BackgroundRunsDock` — four runs, one
  * per agent, working in workspaces other than the one on screen. The deck
  * stacks and fans on its own, three seconds each way, using the app's own
@@ -36,7 +23,7 @@ type Run = {
   Icon: IconComponent;
   /** The app's provider colors (`--color-claude` and friends), for the spinner. */
   color: string;
-  /** Only Claude's mark carries its color in the app; the rest take the text's. */
+  /** Claude's mark is tinted, as in the app. Antigravity's has its own colors; the rest take the text's. */
   iconTint?: string;
   workspace: string;
   /** Seconds the run had been going when the page opened. */
@@ -60,20 +47,21 @@ const RUNS: Run[] = [
   {
     title: "Move run queue to SQLite WAL mode",
     provider: "Codex",
-    Icon: Codex,
+    Icon: Gpt,
     color: "#0169cc",
     workspace: "feat/run-queue",
     startedSecondsAgo: 461,
     activity: "Editing packages/backend/src/db/schema.ts",
   },
   {
-    title: "Add OAuth device flow to GitHub panel",
-    provider: "Copilot",
-    Icon: Copilot,
-    color: "#8534f3",
-    workspace: "feat/device-flow",
+    title: "Add webhook triggers to Playbooks",
+    provider: "Antigravity",
+    Icon: AntigravityColor,
+    // The app's `--color-gemini`.
+    color: "#4285f4",
+    workspace: "feat/playbook-webhooks",
     startedSecondsAgo: 242,
-    activity: "Reading github-device-flow-panel.tsx",
+    activity: "Editing playbooks/webhook-entry.ts",
   },
   {
     title: "Virtualize the transcript list",
@@ -181,95 +169,46 @@ function RunsDock({ fanned, tick }: { fanned: boolean; tick: number }) {
   );
 }
 
-type Workspace = { branch: string; diff?: { additions: number; deletions: number }; active?: boolean };
+const CURSOR_ICON = <Cursor className="size-3 shrink-0 text-primary-100" />;
+const ANTIGRAVITY_ICON = <AntigravityColor className="size-3 shrink-0" />;
 
-const PROJECTS: { name: string; icon: IconComponent; tint: string; workspaces: Workspace[] }[] = [
-  {
-    name: "mains",
-    icon: MainsStroke,
-    tint: "text-(--color-accent,var(--color-blue-400))",
-    workspaces: [
-      { branch: "feat/atlas", diff: { additions: 228, deletions: 7 }, active: true },
-      { branch: "feat/run-queue", diff: { additions: 184, deletions: 22 } },
-      { branch: "fix/sidebar-flake", diff: { additions: 4, deletions: 1 } },
-      { branch: "feat/device-flow", diff: { additions: 96, deletions: 3 } },
-    ],
-  },
-  {
-    name: "website",
-    icon: World,
-    tint: "text-orange-500",
-    workspaces: [{ branch: "perf/transcript", diff: { additions: 61, deletions: 148 } }],
-  },
-  { name: "docs", icon: Document, tint: "text-amber-500", workspaces: [{ branch: "master" }] },
-  { name: "home", icon: Home, tint: "text-green-500", workspaces: [{ branch: "main" }] },
-];
-
-function SidebarPanel({ fanned, tick }: { fanned: boolean; tick: number }) {
-  return (
-    <div className="flex min-w-0 flex-1 flex-col pr-2 pb-1.5 pl-1">
-      <div className="flex items-center gap-1 px-1.5 pb-1 text-xs tracking-tight text-primary-200">
-        <span className="font-semibold">Mains</span>
-        <span>Code</span>
-        <ArrowUp className="size-3 rotate-180 text-primary-400" />
-      </div>
-      <div className="flex items-center gap-2 rounded-lg px-1.5 py-1 text-[10px] text-primary-100">
-        <Project className="size-3 text-primary-100" />
-        <span>Add Project</span>
-        <span className="ml-auto text-[9px] text-primary-400">⌘N</span>
-      </div>
-      <div className="mt-2 flex items-center justify-between px-1.5 py-1">
-        <span className="text-[10px] font-medium text-primary-400">Workspaces</span>
-        <Layers className="size-3 text-primary-200" />
-      </div>
-
-      {/* The list gives way as the dock fans up over it. */}
-      <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-hidden">
-        {PROJECTS.map(({ name, icon: Icon, tint, workspaces }) => (
-          <div key={name}>
-            <div className="flex items-center gap-1.5 px-1.5 py-1">
-              <Icon className={cn("size-2.5 shrink-0", tint)} />
-              <span className="truncate text-[10px] font-medium text-primary-50">{name}</span>
-            </div>
-            {workspaces.map(({ branch, diff, active }) => (
-              <div
-                key={branch}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-lg py-1 pr-2 pl-5.5",
-                  active && "bg-primary-50/5 glass-outline"
-                )}
-              >
-                <span className="min-w-0 flex-1 truncate text-[10px] text-primary-100">{branch}</span>
-                {diff && (
-                  <DiffStat additions={diff.additions} deletions={diff.deletions} className="shrink-0 font-mono text-[8px]" />
-                )}
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-
-      <RunsDock fanned={fanned} tick={tick} />
-    </div>
-  );
-}
+/**
+ * Runs are chats, so the sidebar lists them under their projects, spinning
+ * while they work; the open chat is the one that isn't running.
+ */
+const PROJECTS = sidebarProjects("mains", [
+  { title: "Confirm Full Access modal", icon: CODEX_ICON, age: "6m", active: true },
+  { title: "Fix race in sidebar-order e2e spec", icon: CLAUDE_ICON, running: true },
+  { title: "Move run queue to SQLite WAL mode", icon: CODEX_ICON, running: true },
+  { title: "Add webhook triggers to Playbooks", icon: ANTIGRAVITY_ICON, running: true },
+  { title: "Compact from the context meter", icon: CODEX_ICON, age: "2h" },
+]).map((project) =>
+  project.name === "website"
+    ? { ...project, chats: [{ title: "Virtualize the transcript list", icon: CURSOR_ICON, running: true }] }
+    : project
+);
 
 /** The chat on screen meanwhile: the tail of its last turn and the composer. */
 function ChatTail() {
   return (
-    <div className="mr-1 mb-1 flex min-w-0 flex-1 flex-col justify-end rounded-xl bg-(--demo-content) px-8 pb-4">
+    <div className="mr-1 mb-1 flex min-w-0 flex-1 flex-col justify-end rounded-2xl bg-(--demo-content) px-8 pb-4">
       <p className="text-[10px] leading-5 text-primary-200">
-        All four runs are going in their own workspaces. Atlas stays checked out here, so keep
+        All four runs are going in their own workspaces. This chat stays on screen, so keep
         working; each one shows up in the dock until it finishes.
       </p>
       <div className="mt-4 rounded-[18px] bg-primary-900/20 pb-1.5 glass-card">
         <div className="px-3.5 pt-1 pb-0.5 text-[10px] text-primary-400">
-          Ask a follow-up, use @ or / for commands, files, plugins, and skills
+          Ask a follow-up, @ to mention, / for commands
         </div>
         <div className="flex items-center gap-2.5 px-3 pt-3 text-[10px] text-primary-200">
-          <Attach className="size-3" />
-          <ClaudeMark className="size-3 text-[#d97757]" />
-          <span className="text-primary-50">Sonnet 5.5</span>
+          <Plus className="size-3" />
+          <span className="flex items-center gap-1">
+            <ClaudeMark className="size-3 text-[#d97757]" />
+            <span className="text-primary-50">
+              Sonnet 5.5 <span className="text-primary-400">Medium</span>
+            </span>
+            <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
+          </span>
         </div>
       </div>
     </div>
@@ -281,7 +220,7 @@ const DESIGN_WIDTH = 640;
 const DESIGN_HEIGHT = 360;
 
 export function RunsDockDemo({ className }: { className?: string }) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const [fanned, setFanned] = useState(false);
   const [tick, setTick] = useState(0);
 
@@ -309,7 +248,7 @@ export function RunsDockDemo({ className }: { className?: string }) {
         className="relative h-full w-full overflow-hidden text-left select-none"
       >
         {/* The window runs off the top and right: only its bottom-left corner shows. */}
-        <div className="absolute bottom-6 left-6 h-140 w-215 overflow-hidden rounded-xl bg-(--demo-chrome) text-primary-200 shadow-[0_24px_60px_-20px_var(--demo-shadow)] glass-outline">
+        <div className="absolute bottom-6 left-6 h-148 w-215 overflow-hidden rounded-xl bg-(--demo-chrome) text-primary-200 shadow-[0_24px_60px_-20px_var(--demo-shadow)] glass-outline">
           <div className="flex h-full flex-col">
             <div className="flex h-9 shrink-0 items-center gap-1.5 px-3">
               <span className="size-2.5 rounded-full bg-[#ff5f57]" />
@@ -317,10 +256,12 @@ export function RunsDockDemo({ className }: { className?: string }) {
               <span className="size-2.5 rounded-full bg-[#28c840]" />
             </div>
             <div className="flex min-h-0 flex-1">
-              <aside className="flex w-76 shrink-0">
-                <NavigationRail />
-                <SidebarPanel fanned={shownFanned} tick={tick} />
-              </aside>
+              {/* The list gives way as the dock fans up over it. */}
+              <DevSidebar
+                projects={PROJECTS}
+                className="w-76"
+                footer={<RunsDock fanned={shownFanned} tick={tick} />}
+              />
               <ChatTail />
             </div>
           </div>

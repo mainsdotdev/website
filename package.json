@@ -5,6 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:preview": "MAINS_CF_TARGET=preview next build && node scripts/prepare-cloudflare.mjs preview",
+    "build:production": "MAINS_CF_TARGET=production next build && node scripts/prepare-cloudflare.mjs production",
+    "deploy:production": "node scripts/deploy-production.mjs",
+    "test:cloudflare": "node --test scripts/website-worker.test.mjs",
     "start": "next start",
     "lint": "eslint"
   },
@@ -42,6 +46,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.173.1"
   }
 }

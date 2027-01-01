@@ -1,12 +1,10 @@
 "use client";
 
 import HeaderSpacer from "@/components/header-spacer";
-import { HeroActions, HeroHeadline, HeroWindow } from "@/components/sections/hero-section";
-import { usePlatformDetection } from "@/hooks/usePlatformDetection";
+import { PlatformHeroActions } from "@/components/sections/hero-actions";
+import { HeroHeadline, HeroWindow } from "@/components/sections/hero-section";
 
 export function AtlasHeroSection({ appWindow }: { appWindow: React.ReactNode }) {
-  const { platform } = usePlatformDetection();
-
   return (
     <>
       <HeaderSpacer />
@@ -21,7 +19,7 @@ export function AtlasHeroSection({ appWindow }: { appWindow: React.ReactNode }) 
             title="Try Atlas on Mains"
             tagline="Create with your agents. Keep it all in Atlas."
           />
-          <HeroActions platform={platform} />
+          <PlatformHeroActions />
           <HeroWindow appWindow={appWindow} className="mt-14" />
         </div>
       </section>

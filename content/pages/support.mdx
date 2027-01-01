@@ -1,65 +1,77 @@
 ---
 title: "Support"
-description: "Help with Mains for iPhone and Mains for Mac — pairing, connection problems, your data, and how to reach us."
-updated: "2026-09-14"
+description: "Help with Mains desktop and mobile pairing, connection problems, Bridge accounts and your data."
+updated: "2026-11-30"
 ---
 
 ## Getting started
 
-**What do I need to use Mains for iPhone?**
+**What do I need to use the mobile app?**
 
-The iPhone app is a companion to **Mains for Mac**. You need Mains running on a Mac, with the AI provider you want to use (Claude Code, Codex, GitHub Copilot or Cursor) installed and signed in on that Mac. The phone doesn't run agents itself; it shows the runs on the Mac and lets you drive them.
+Pair the iPhone app or Android beta with Mains running on your computer. This can be the desktop app or a compatible standalone Mains server. Configure your agent on that computer and sign in to its provider. Supported agents include Claude Code, Codex, GitHub Copilot, Cursor and OpenCode. The computer runs the agents and the phone lets you follow and control those runs.
 
 **Is Mains free?**
 
-Yes. Both apps are free and open source under the [MIT License](/license). Your AI provider may charge you for what the agents use, under your own account with them.
+The apps are free and open source under the [MIT License](/license). AI providers may charge you directly for usage. Optional hosted Bridge has its own account, access periods and limits.
 
-## Pairing your iPhone with your Mac
+<span id="pairing-your-iphone-with-your-mac" className="block scroll-mt-28" aria-hidden="true" />
 
-1. On the Mac, open **Relay → This machine** and turn on **Network access (LAN)** or **Tailscale HTTPS**. Pairing appears once the phone has a route to the Mac.
-2. Under **Pair a phone**, the Mac shows a QR code.
-3. On the iPhone, tap **Scan pairing code** and point the camera at it.
+## Pairing your phone with your computer
 
-A pairing code works once and expires after five minutes. If it expires, the Mac shows a new one. If you can't use the camera, copy the pairing link on the Mac and choose **No camera? Paste a link** in the app.
+1. In the desktop app, open **Settings → Mains Connect** and enable **Tailscale HTTPS** or use another HTTPS endpoint your phone can reach. Production mobile builds require HTTPS/WSS, including when both devices are on the same Wi-Fi network.
+2. Under **Devices**, select **Show pairing code**.
+3. In the mobile app, tap **Scan pairing code** and scan the QR code. You can also copy its pairing link and paste it in the app.
+
+A pairing code works once and expires after five minutes. Generate a new code if needed. For a standalone server, see the [setup guides](https://docs.mains.dev) for configuring its endpoint and pairing a device.
 
 ## Connection problems
 
 **The app says "Unreachable".**
 
-Make sure Mains is open on the Mac and the Mac is awake. The phone and the Mac must be able to reach each other: on the same Wi‑Fi network, or both signed in to the same Tailscale network. If you're on Wi‑Fi, check that **Local Network** access is turned on for Mains on the iPhone, under **Settings → Privacy & Security → Local Network**.
+Make sure the computer is awake and Mains is running. Check that the phone can reach the paired HTTPS address. If you use Tailscale, make sure both devices are connected to the same Tailscale network. For an endpoint on your local network, check that Mains has **Local Network** access in the iPhone's **Settings → Privacy & Security → Local Network**.
 
 **The app says "Refused".**
 
-The Mac no longer accepts this phone's pairing, usually because the phone was revoked under **Paired phones** on the Mac. Pair again by scanning a new code.
+The computer has refused the saved pairing, for example after the pairing was revoked. Generate a new code on the computer and pair again.
 
 **The app says one side is on an older Mains.**
 
-The phone and the Mac speak different protocol versions. Update Mains for iPhone from the App Store and Mains for Mac from our [releases](https://github.com/mainsdotdev/mains/releases), then try again.
+Update both the mobile app and Mains on the computer, then try again. The mobile update comes from the channel you installed it through, such as TestFlight. Desktop and server updates are in our [GitHub releases](https://github.com/mainsdotdev/mains/releases).
 
 **I'm away from home. Can I still connect?**
 
-Yes, with [Tailscale](https://tailscale.com). Install it on both devices, sign in to the same account, and turn on **Tailscale HTTPS** on the Mac. Traffic is then encrypted end to end between your devices.
+Yes. Install [Tailscale](https://tailscale.com) on both devices, connect them to the same Tailscale network, and turn on **Tailscale HTTPS** on the computer. The phone can connect while it can reach that endpoint.
 
 **I don't see new runs or messages.**
 
-The phone shows a copy of what the Mac last sent it. When the connection drops, that copy stays readable and catches up once the phone reconnects. There are no push notifications yet, so open the app to check on a run.
+Recent conversations cached on the phone stay readable while the computer is offline. Reconnect to get new replies and tool activity.
 
 ## Your data and privacy
 
 **Where is my data stored?**
 
-On your Mac, and a copy on your phone. Mains has no accounts and no servers in the path of your data. The full details are in our [Privacy Policy](/privacy).
+Conversations and files are stored on the computer running Mains. The phone keeps a local cache of some of the data you view. Direct pairing connects the phone to your computer without a Mains account. If you enable Bridge on that computer, it uses your Bridge account to sync encrypted copies between approved computers. The providers you use can retain data they receive under their own policies. See [what reaches your AI provider](/privacy#what-reaches-the-ai-provider).
 
 **How do I delete my data from the phone?**
 
-In the app, go to **Settings → Forget this Mac**. This removes the pairing and everything cached from that Mac. Deleting the app removes everything too.
+In the app, go to **Settings → Forget this computer**. This removes the pairing and that computer's local Mains data, including cached conversations, drafts and offline files where supported. Do this before uninstalling to remove the pairing credential explicitly. Delete any files you exported from the apps or folders where you saved them.
 
 **My phone was lost or stolen.**
 
-On the Mac, open **Relay → This machine** and tap **Revoke** next to the phone under **Paired phones**. It will be refused the next time it tries to connect.
+On the computer, open **Settings → Mains Connect → Devices** and select **Revoke** next to the phone. That blocks its Mains access. Files and conversations already cached on the phone stay on it until cleared there.
+
+## Bridge accounts and storage
+
+**How do I delete my Bridge account?**
+
+Email [team@mains.dev](mailto:team@mains.dev?subject=Bridge%20account%20deletion) from the address on your Bridge account if you can. Ask to delete the account and its hosted data. The team may ask you to verify ownership. Keep your password and recovery code private. Turning off project sync or revoking a device changes future syncing or access. To remove local copies, delete them on the devices that hold them.
+
+**What happens to deleted Bridge data?**
+
+Encrypted recovery copies can remain after removal from active storage. The usual retention period is 35 days. The last successful disaster-recovery backup can be kept longer until a newer one is available. See [Bridge retention and account deletion](/privacy#bridge-retention-and-account-deletion).
 
 ## Reporting a problem
 
-Email [team@mains.dev](mailto:team@mains.dev) or open an issue on [GitHub](https://github.com/mainsdotdev/mains/issues). To help us find the cause quickly, include the diagnostics from the app: **Settings → Copy diagnostics**, then paste them into your message. They list the app and Mac versions and the connection state, and contain no prompts or code.
+Email [team@mains.dev](mailto:team@mains.dev) or open an issue on [GitHub](https://github.com/mainsdotdev/mains/issues). For connection issues, use **Settings → Copy diagnostics** where available. The report can include the versions, connection state and paired computer addresses. Review it before posting publicly.
 
 Found a security issue? Please email [team@mains.dev](mailto:team@mains.dev) rather than opening a public issue.

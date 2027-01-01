@@ -5,13 +5,15 @@ import { MDXContent } from "@/components/mdx-content";
 import { getAllPosts } from "@/lib/posts";
 import HeaderSpacer from "@/components/header-spacer";
 
+const DESCRIPTION = "Release notes for Mains for Mac and iPhone.";
+
 export const metadata: Metadata = {
   title: "Changelog",
-  description: "Every Mains release, from the latest improvements to the first stable build.",
+  description: DESCRIPTION,
   alternates: { canonical: "/changelog" },
   openGraph: {
     title: "Changelog | Mains",
-    description: "Every Mains release, from the latest improvements to the first stable build.",
+    description: DESCRIPTION,
     url: "/changelog",
     type: "website",
     images: [SITE_SOCIAL_IMAGE],
@@ -38,7 +40,7 @@ function splitOpeningParagraph(content: string) {
 }
 
 export default function ChangelogPage() {
-  const releases = getAllPosts()
+  const releases = getAllPosts({ includeArchived: false })
     .filter((post) => post.published && post.version && post.tags?.includes("changelog"))
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 

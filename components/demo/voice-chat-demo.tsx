@@ -8,17 +8,17 @@ import {
   useRef,
   useState,
 } from "react";
-import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import { LayoutGroup, motion } from "framer-motion";
 import { MockupSoundContext } from "@/components/demo/mockup-sound";
 import { MockupActiveContext } from "@/components/demo/pr-flow";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { Shine } from "@/components/demo/spinners";
 import { WorkWindow } from "@/components/demo/work-window";
 import {
-  Attach,
+  Plus,
   BoltFill,
   ChevronDown,
-  Codex,
+  Gpt,
   Goal,
   Mains,
   Microphone,
@@ -27,6 +27,7 @@ import {
 import { VoiceOrb } from "@/components/voice-orb";
 import type { VoiceOrbLevels, VoiceOrbStyle } from "@/lib/voice-orb-renderer";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
  * A Codex voice chat in Mains' Work mode, after the app's (0.15): the call is
@@ -163,7 +164,7 @@ function DelegatedChat({ ready }: { ready: boolean }) {
       animate={{ opacity: 1, y: 0 }}
       className="flex items-center gap-2.5 rounded-2xl px-3 py-2.5 glass-outline"
     >
-      <Codex className="size-4 shrink-0 text-primary-100" />
+      <Gpt className="size-4 shrink-0 text-primary-100" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-[10px] font-medium text-primary-50">
           {PLAN_TITLE}
@@ -200,10 +201,10 @@ function Composer({ live, pressed }: { live: boolean; pressed: boolean }) {
         </kbd>
       </div>
       <div className="flex items-center gap-3 px-3.5 pt-2.5 text-[10px] text-primary-200">
-        <Attach className="size-3" />
+        <Plus className="size-3" />
         <span className="flex items-center gap-1">
-          <Codex className="size-3" />
-          <span className="text-primary-50">GPT 6.1 Sol</span>
+          <Gpt className="size-3" />
+          <span className="text-primary-50">GPT 6.3 Astra</span>
           <span className="text-primary-400">Extra High</span>
           <ChevronDown
             className="size-2.5 text-primary-400"
@@ -215,28 +216,28 @@ function Composer({ live, pressed }: { live: boolean; pressed: boolean }) {
           Fast
         </span>
         <Goal className="size-3" />
-        {/* An empty Codex composer offers a voice chat; during one, mute and end. */}
-        {live ? (
-          <span className="ml-auto flex items-center gap-2">
-            <Microphone className="size-3.5 text-primary-300" />
+        {/* An empty Codex composer offers dictation and a voice chat; during one, mute and end. */}
+        <span className="ml-auto flex items-center gap-2">
+          <Microphone className="size-3.5 text-primary-300" />
+          {live ? (
             <span
               aria-label="End voice chat"
               className="flex size-6 items-center justify-center rounded-full bg-primary-50"
             >
               <span className="size-2 rounded-[2px] bg-primary-950" />
             </span>
-          </span>
-        ) : (
-          <span
-            aria-label="Start voice chat"
-            className={cn(
-              "ml-auto flex size-6 items-center justify-center rounded-full bg-primary-50 text-primary-950 transition-transform duration-150",
-              pressed && "scale-90",
-            )}
-          >
-            <VoiceWave className="size-3.5" />
-          </span>
-        )}
+          ) : (
+            <span
+              aria-label="Start voice chat"
+              className={cn(
+                "flex size-6 items-center justify-center rounded-full bg-primary-50 text-primary-950 transition-transform duration-150",
+                pressed && "scale-90",
+              )}
+            >
+              <VoiceWave className="size-3.5" />
+            </span>
+          )}
+        </span>
       </div>
     </div>
   );
@@ -249,19 +250,25 @@ const DESIGN_WIDTH = 1152;
 const DESIGN_HEIGHT = 540;
 /** How far up the composer sits, centered, before the call moves it down. */
 const COMPOSER_LIFT = 200;
+/** Where the mark over it starts. */
+const MARK_TOP = 128;
 /** The orb's size, `size-24`, for keeping the chat clear of it. */
 const ORB_SIZE = 96;
 
 function Window({
   t,
+  designHeight,
   orbStyle,
   getLevels,
 }: {
   t: number;
+  designHeight: number;
   orbStyle: VoiceOrbStyle;
   getLevels: (timeMs: number) => VoiceOrbLevels;
 }) {
   const live = t >= START;
+  /** Half of any extra height, to keep the empty chat centered. */
+  const drop = (designHeight - DESIGN_HEIGHT) / 2;
   const delegated = t >= DELEGATED;
   const ready = t >= READY;
 
@@ -292,9 +299,10 @@ function Window({
       {/* The empty chat: the mark over a centered composer. */}
       <div
         className={cn(
-          "pointer-events-none absolute inset-x-0 top-32 flex justify-center transition-opacity duration-300",
+          "pointer-events-none absolute inset-x-0 flex justify-center transition-opacity duration-300",
           live ? "opacity-0" : "opacity-100",
         )}
+        style={{ top: MARK_TOP + drop }}
       >
         <Mains className="h-8 w-auto text-primary-800" />
       </div>
@@ -349,7 +357,7 @@ function Window({
       <div
         className="mx-auto mt-auto w-full max-w-160 shrink-0 px-11 pb-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
         style={{
-          transform: live ? "translateY(0)" : `translateY(-${COMPOSER_LIFT}px)`,
+          transform: live ? "translateY(0)" : `translateY(-${COMPOSER_LIFT + drop}px)`,
         }}
       >
         <Composer live={live} pressed={t >= PRESS && t < START} />
@@ -365,11 +373,15 @@ function Window({
 function Call({
   shown,
   reducedMotion,
+  designHeight,
+  styleSwitch,
   orbStyle,
   onOrbStyle,
 }: {
   shown: boolean;
   reducedMotion: boolean;
+  designHeight: number;
+  styleSwitch: boolean;
   orbStyle: VoiceOrbStyle;
   onOrbStyle: (style: VoiceOrbStyle) => void;
 }) {
@@ -406,7 +418,7 @@ function Call({
     <>
       <ScaleToFit
         designWidth={DESIGN_WIDTH}
-        designHeight={DESIGN_HEIGHT}
+        designHeight={designHeight}
         className="pointer-events-none absolute inset-x-0 top-0"
       >
         <div
@@ -414,15 +426,17 @@ function Call({
           aria-label="Mains in Work mode: a Codex voice chat about a weekend in Lisbon, with the plan handed to a chat of its own"
           className="h-full w-full"
         >
-          <Window t={at} orbStyle={orbStyle} getLevels={getLevels} />
+          <Window t={at} designHeight={designHeight} orbStyle={orbStyle} getLevels={getLevels} />
         </div>
       </ScaleToFit>
-      <OrbStyleSwitch
-        value={orbStyle}
-        onChange={onOrbStyle}
-        shown={at >= START}
-        reducedMotion={reducedMotion}
-      />
+      {styleSwitch && (
+        <OrbStyleSwitch
+          value={orbStyle}
+          onChange={onOrbStyle}
+          shown={at >= START}
+          reducedMotion={reducedMotion}
+        />
+      )}
     </>
   );
 }
@@ -501,10 +515,20 @@ function OrbStyleSwitch({
 }
 
 /** Plays the call once, from the first time it is shown; with reduced motion, shows how it ends. */
-export function VoiceChatDemo({ className }: { className?: string }) {
+export function VoiceChatDemo({
+  className,
+  designHeight = DESIGN_HEIGHT,
+  styleSwitch = true,
+}: {
+  className?: string;
+  /** 648 draws it at 16:9, to fill a video-shaped frame. */
+  designHeight?: number;
+  /** Offer the three orb styles beside the orb. */
+  styleSwitch?: boolean;
+}) {
   const shown = useContext(MockupActiveContext);
   const { replay } = useContext(MockupSoundContext);
-  const reducedMotion = useReducedMotion() ?? false;
+  const reducedMotion = usePrefersReducedMotion();
   // Kept across replays: a chosen style stays chosen.
   const [orbStyle, setOrbStyle] = useState<VoiceOrbStyle>("cloud");
 
@@ -514,6 +538,8 @@ export function VoiceChatDemo({ className }: { className?: string }) {
         key={replay}
         shown={shown}
         reducedMotion={reducedMotion}
+        designHeight={designHeight}
+        styleSwitch={styleSwitch}
         orbStyle={orbStyle}
         onOrbStyle={setOrbStyle}
       />

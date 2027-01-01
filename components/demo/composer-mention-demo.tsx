@@ -1,20 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useReducedMotion } from "framer-motion";
 import { EDITED_FILES } from "@/components/demo/full-access-data";
 import { ScaleToFit } from "@/components/demo/scale-to-fit";
 import { Shine } from "@/components/demo/spinners";
 import { TurnChangesCard } from "@/components/demo/turn-changes-card";
 import {
   ArrowUp,
-  Attach,
+  Plus,
   Bolt,
   ChevronDown,
   Clipboard,
-  Codex,
+  Gpt,
   Edit,
   Goal,
+  Microphone,
   Chat,
   Pr,
   React as ReactFileIcon,
@@ -22,6 +22,7 @@ import {
   VoiceWave,
 } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
  * The end of a Codex chat and its composer, after the app's workspace input:
@@ -156,7 +157,7 @@ const DESIGN_WIDTH = 640;
 const DESIGN_HEIGHT = 360;
 
 export function ComposerMentionDemo({ className }: { className?: string }) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const [step, setStep] = useState<Step>("idle");
   const [loop, setLoop] = useState(0);
 
@@ -228,10 +229,10 @@ export function ComposerMentionDemo({ className }: { className?: string }) {
             <kbd className="absolute top-2.5 right-3 font-sans text-[8px] text-primary-400">⌘ ⇧ P to focus</kbd>
           </div>
           <div className="flex items-center gap-3 px-3.5 pt-3 text-[10px] text-primary-200">
-            <Attach className="size-3" />
+            <Plus className="size-3" />
             <span className="flex items-center gap-1">
-              <Codex className="size-3" />
-              <span className="text-primary-50">GPT 6 Sol</span>
+              <Gpt className="size-3" />
+              <span className="text-primary-50">GPT 6.3 Astra</span>
               <span className="text-primary-400">Extra High</span>
               <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
             </span>
@@ -242,14 +243,17 @@ export function ComposerMentionDemo({ className }: { className?: string }) {
               <ChevronDown className="size-2.5 text-primary-400" fill="currentColor" />
             </span>
             <Goal className="size-3" />
-            {/* Send while there is text; voice once the composer is empty, as in a Codex chat. */}
-            <span
-              className={cn(
-                "ml-auto flex size-6 items-center justify-center rounded-full bg-primary-50 text-primary-950 transition-transform duration-150",
-                shown === "sending" && "scale-90"
-              )}
-            >
-              {sent ? <VoiceWave className="size-3.5" /> : <ArrowUp className="size-3.5" />}
+            {/* Dictate, then send while there is text; voice once the composer is empty, as in a Codex chat. */}
+            <span className="ml-auto flex items-center gap-2">
+              <Microphone className="size-3.5 text-primary-300" />
+              <span
+                className={cn(
+                  "flex size-6 items-center justify-center rounded-full bg-primary-50 text-primary-950 transition-transform duration-150",
+                  shown === "sending" && "scale-90"
+                )}
+              >
+                {sent ? <VoiceWave className="size-3.5" /> : <ArrowUp className="size-3.5" />}
+              </span>
             </span>
           </div>
         </div>

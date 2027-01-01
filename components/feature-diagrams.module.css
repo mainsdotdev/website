@@ -1,0 +1,59 @@
+/* Loops, so it stops while the cards are off screen. */
+.beat {
+  animation: beat var(--sweep) linear infinite paused;
+  animation-delay: var(--delay);
+}
+
+[data-playing="true"] .beat {
+  animation-play-state: running;
+}
+
+/* A column lights as the beat reaches it, then fades until the next pass. */
+@keyframes beat {
+  0% {
+    opacity: 1;
+  }
+  55%,
+  96% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.row {
+  animation: row-in 0.45s ease-out;
+}
+
+.fill {
+  transform-box: fill-box;
+  transform-origin: left;
+  transition: transform 0.5s steps(8, end);
+}
+
+/* Lit while a new issue comes in from it. */
+.source {
+  transition:
+    fill-opacity 0.3s ease-out,
+    color 0.3s ease-out;
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beat,
+  .row {
+    animation: none;
+  }
+
+  .fill,
+  .source {
+    transition: none;
+  }
+}

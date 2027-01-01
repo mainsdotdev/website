@@ -1,0 +1,28 @@
+/* The Desktop illustrations use its neutral scale and dark data-viz palette. */
+.artwork {
+  --color-primary: #fff;
+  --color-primary-50: #efeeee;
+  --color-primary-200: #d3d3d3;
+  --color-primary-300: #b5b5b5;
+  --color-primary-400: #a09d95;
+  --color-primary-500: #878580;
+  --color-primary-600: #6f6e69;
+  --color-primary-700: #575653;
+  --color-primary-800: #262625;
+  --color-primary-900: #141414;
+  --color-primary-950: #0c0c0c;
+  --color-action: #2563eb;
+  --color-warning: #f59e0b;
+  --viz-cat-1: #3987e5;
+  --viz-cat-2: #d95926;
+  --viz-cat-3: #199e70;
+  --viz-cat-5: #d55181;
+}
+
+.artwork > svg {
+  position: absolute;
+  top: 14px;
+  width: 87.5%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--color-primary-950) 19%, transparent));
+}

@@ -91,7 +91,7 @@ export function WaitlistModal({ isOpen, onClose }: WaitlistModalProps) {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[rgba(0,0,0,0.5)] backdrop-blur-sm z-9998 transition-opacity "
+        className="fixed inset-0 z-9998 bg-[#000]/50 transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
