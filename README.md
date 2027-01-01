@@ -9,23 +9,43 @@ The site covers what Mains does, download links for the latest release, integrat
 
 ## Publish to mains.dev
 
-Production releases are manual. Cloudflare serves the static Next.js export
-from `mains-website`. The website has no Cloudflare Git integration.
+Cloudflare builds the static Next.js export from `mainsdotdev/website` on
+each push to `main`. Each successful build saves a version of `mains-website`
+with zero traffic. Preview branch builds are off.
+
+### Release from Cloudflare
+
+1. Open **Workers & Pages → mains-website → Deployments**.
+2. Check that the version marked `Website main <commit>` matches the GitHub
+   commit you want to release. Select **Deploy** for that version.
+3. Confirm the traffic allocation and check [mains.dev](https://mains.dev).
+
+Under **Settings → Builds**, use `npm run build:production` for the build
+command and `npm run upload:production` for the deploy command. The latter
+only runs `wrangler versions upload`. Set `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN`
+as a production build variable. Store `WEBSITE_UPLOAD_TOKEN` as an encrypted
+production build secret with the **Individual Workers Editor** role scoped
+to `mains-website`. Keep the default Workers Builds token read-only.
+
+### Manual release from a local checkout
 
 Use Node 22.19+ and the `mains-production` Wrangler profile. In a new checkout,
 run `npm ci` and configure the production account ID and existing public Web
 Analytics site token in the ignored `.env.production.local` using `.env.example`.
 Wrangler handles authentication separately.
 
-From a clean `fix/og` branch that includes the latest `origin/fix/og`, run
+Start with a clean checkout of the latest GitHub `main` commit.
 
 ```sh
+git switch main
+git pull --ff-only origin main
 npm run deploy:production -- --dry-run
 npm run deploy:production
 ```
 
-The first command builds and validates the upload locally. The second builds
-again, uploads a tagged version, sends 100% of traffic to it and checks the
+The dry run builds and validates the upload locally. The release command
+checks that HEAD matches `origin/main` before and after the build, uploads
+a tagged version, sends 100% of traffic to it and checks the
 live homepage against the export. It leaves DNS, Worker routes and the
 redirect Worker unchanged. To roll back, open **Workers & Pages → mains-website
 → Deployments** and choose the last working version.
@@ -45,7 +65,7 @@ redirect Worker unchanged. To roll back, open **Workers & Pages → mains-websit
 
 ## Cloudflare preview
 
-The temporary `mains-website-preview` Worker serves a static export of `fix/og`
+The temporary `mains-website-preview` Worker serves a separate static export
 on `workers.dev`. It has no custom domains or Git integration. The preview
 disables analytics, asks search engines to skip indexing, and serves original
 images. Canonical and social URLs still use `https://mains.dev`.

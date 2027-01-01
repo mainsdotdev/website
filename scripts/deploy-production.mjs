@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
 import { parseEnv } from "node:util";
@@ -8,20 +8,23 @@ if (args.length > 1 || (args.length && args[0] !== "--dry-run")) {
   throw new Error("Usage: npm run deploy:production [-- --dry-run]");
 }
 const dryRun = args.includes("--dry-run");
+if (process.env.WORKERS_CI === "1") {
+  throw new Error("Use npm run upload:production in Workers Builds. Promote the version manually.");
+}
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
-const branch = "fix/og";
+const branch = "main";
 if (git("branch", "--show-current") !== branch) {
   throw new Error(`Production releases must be built from ${branch}.`);
 }
 const ref = git("rev-parse", "HEAD");
-const upstream = git("ls-remote", "--exit-code", "origin", "refs/heads/" + branch).split(/\s/)[0];
-if (upstream !== ref &&
-    spawnSync("git", ["merge-base", "--is-ancestor", upstream, ref]).status !== 0) {
-  throw new Error(`The release is missing commits from origin/${branch}. Update the local branch first.`);
-}
 const checkTree = () => {
-  if (!dryRun && git("status", "--porcelain")) {
+  if (dryRun) return;
+  if (git("status", "--porcelain")) {
     throw new Error("The release would include uncommitted changes. Inspect git status before publishing.");
+  }
+  const upstream = git("ls-remote", "--exit-code", "origin", "refs/heads/" + branch).split(/\s/)[0];
+  if (upstream !== ref) {
+    throw new Error(`Production releases must match the latest commit on origin/${branch}.`);
   }
 };
 checkTree();
@@ -48,7 +51,7 @@ const run = (command, args) => execFileSync(command, args, { stdio: "inherit" })
 const wrangler = (...args) => run(process.execPath, [
   "node_modules/wrangler/bin/wrangler.js", ...args, "--config", config, "--profile", "mains-production",
 ]);
-const tag = `og-${ref.slice(0, 9)}-${Date.now().toString(36)}`;
+const tag = `${branch}-${ref.slice(0, 9)}-${Date.now().toString(36)}`;
 const message = `Website ${branch} ${ref.slice(0, 12)}`;
 run("npm", ["run", "build:production"]);
 const expected = readFileSync("out/index.html", "utf8");
