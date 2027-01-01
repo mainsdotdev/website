@@ -6,6 +6,7 @@ import Analytics from "@/components/analytics";
 import { SITE_SOCIAL_IMAGE } from "@/lib/social-image";
 
 const siteTitle = "Mains — Open-Source Desktop App for AI Coding Agents";
+const preview = process.env.MAINS_CF_TARGET === "preview";
 const siteDescription =
   "Run Claude Code, OpenAI Codex, GitHub Copilot, and Cursor in isolated Git workspaces. Review changes, track costs, and ship safely with Mains.";
 
@@ -41,7 +42,7 @@ export const metadata: Metadata = {
     description: siteDescription,
     images: [SITE_SOCIAL_IMAGE],
   },
-  robots: {
+  robots: preview ? { index: false, follow: false } : {
     index: true,
     follow: true,
     googleBot: {
@@ -78,7 +79,7 @@ export default function RootLayout({
         className={`mx-auto scroll-smooth bg-primary-950 antialiased ${schibstedGrotesk.variable} ${schibstedGrotesk.className}`}
       >
         <SiteChrome>{children}</SiteChrome>
-        {process.env.NODE_ENV === "production" && (
+        {process.env.NODE_ENV === "production" && !preview && (
           <Analytics token={process.env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN} />
         )}
       </body>

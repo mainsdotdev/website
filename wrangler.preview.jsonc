@@ -1,0 +1,28 @@
+{
+  "name": "mains-website-preview",
+  "main": "./scripts/website-worker.mjs",
+  "compatibility_date": "2026-07-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/changelog/0-10/run.mp4",
+      "/changelog/0-11/lens.mp4",
+      "/changelog/0-11/visualization.mp4",
+      "/changelog/0-12/theme.mp4",
+      "/changelog/0-14/full-screen-browser.mp4",
+      "/changelog/0-6/edit-mode2.mp4",
+      "/changelog/0-6/subagent-panel2.mp4",
+      "/changelog/0-7/pr-detail.mp4",
+      "/changelog/0-8/background-runs.mp4",
+      "/changelog/0-9/mode-picker.mp4",
+      "/use-case-01.mp4",
+      "/use-case-02.mp4",
+      "/use-case-03.mp4"
+    ],
+    "directory": "./out",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

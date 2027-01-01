@@ -3,6 +3,8 @@ import { getAllLegalDocs } from "@/lib/legal";
 import { getAllPosts } from "@/lib/posts";
 import { getSupportDoc } from "@/lib/support";
 
+export const dynamic = "force-static";
+
 const SITE_URL = "https://mains.dev";
 
 export default function sitemap(): MetadataRoute.Sitemap {
