@@ -8,6 +8,8 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://mains.dev/sitemap.xml",
+    sitemap: process.env.MAINS_CF_TARGET === "production"
+      ? ["https://mains.dev/sitemap.xml", "https://mains.dev/p/sitemap.xml"]
+      : "https://mains.dev/sitemap.xml",
   };
 }
