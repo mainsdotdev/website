@@ -7,7 +7,7 @@
     "build": "next build",
     "build:preview": "MAINS_CF_TARGET=preview next build && node scripts/prepare-cloudflare.mjs preview",
     "build:production": "MAINS_CF_TARGET=production next build && node scripts/prepare-cloudflare.mjs production",
-    "upload:production": "node scripts/upload-production.mjs",
+    "upload:production": "node scripts/deploy-production.mjs --upload-only",
     "deploy:production": "node scripts/deploy-production.mjs",
     "test:cloudflare": "node --test scripts/website-worker.test.mjs scripts/production-release.test.mjs",
     "start": "next start",

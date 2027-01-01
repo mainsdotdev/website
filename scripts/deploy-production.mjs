@@ -4,12 +4,13 @@ import { setTimeout as wait } from "node:timers/promises";
 import { parseEnv } from "node:util";
 
 const args = process.argv.slice(2);
-if (args.length > 1 || (args.length && args[0] !== "--dry-run")) {
-  throw new Error("Usage: npm run deploy:production [-- --dry-run]");
+if (args.some(arg => !["--dry-run", "--upload-only"].includes(arg))) {
+  throw new Error("Usage: npm run upload:production or npm run deploy:production [-- --dry-run]");
 }
 const dryRun = args.includes("--dry-run");
-if (process.env.WORKERS_CI === "1") {
-  throw new Error("Use npm run upload:production in Workers Builds. Promote the version manually.");
+const uploadOnly = args.includes("--upload-only");
+if (process.env.WORKERS_CI === "1" || process.env.GITHUB_ACTIONS === "true") {
+  throw new Error("Run website releases from a local checkout of main.");
 }
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const branch = "main";
@@ -62,7 +63,10 @@ checkTree();
 
 // Version deployments leave DNS, routes, and the separate redirect Worker alone.
 wrangler("versions", "upload", "--tag", tag, "--message", message, ...(dryRun ? ["--dry-run"] : []));
-if (!dryRun) {
+if (!dryRun && uploadOnly) {
+  console.log(`Uploaded ${tag} to ${worker.name}. Live traffic is unchanged.`);
+}
+if (!dryRun && !uploadOnly) {
   wrangler("versions", "deploy", "--version-tag", tag + "@100%", "--message", message, "--yes");
   const url = "https://mains.dev/";
   for (let attempt = 0; attempt < 12; attempt++) {

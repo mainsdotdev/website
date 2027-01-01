@@ -9,25 +9,9 @@ The site covers what Mains does, download links for the latest release, integrat
 
 ## Publish to mains.dev
 
-Cloudflare builds the static Next.js export from `mainsdotdev/website` on
-each push to `main`. Each successful build saves a version of `mains-website`
-with zero traffic. Preview branch builds are off.
-
-### Release from Cloudflare
-
-1. Open **Workers & Pages → mains-website → Deployments**.
-2. Check that the version marked `Website main <commit>` matches the GitHub
-   commit you want to release. Select **Deploy** for that version.
-3. Confirm the traffic allocation and check [mains.dev](https://mains.dev).
-
-Under **Settings → Builds**, use `npm run build:production` for the build
-command and `npm run upload:production` for the deploy command. The latter
-only runs `wrangler versions upload`. Set `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN`
-as a production build variable. Store `WEBSITE_UPLOAD_TOKEN` as an encrypted
-production build secret with the **Individual Workers Editor** role scoped
-to `mains-website`. Keep the default Workers Builds token read-only.
-
-### Manual release from a local checkout
+Build and publish `mains-website` manually from a local checkout of
+`mainsdotdev/website`. Cloudflare is connected to `main` with automatic
+production and preview builds disabled. Pushes and merges leave the site unchanged.
 
 Use Node 22.19+ and the `mains-production` Wrangler profile. In a new checkout,
 run `npm ci` and configure the production account ID and existing public Web
@@ -40,15 +24,20 @@ Start with a clean checkout of the latest GitHub `main` commit.
 git switch main
 git pull --ff-only origin main
 npm run deploy:production -- --dry-run
-npm run deploy:production
 ```
 
-The dry run builds and validates the upload locally. The release command
-checks that HEAD matches `origin/main` before and after the build, uploads
-a tagged version, sends 100% of traffic to it and checks the
-live homepage against the export. It leaves DNS, Worker routes and the
-redirect Worker unchanged. To roll back, open **Workers & Pages → mains-website
-→ Deployments** and choose the last working version.
+The dry run validates the export locally. Choose one release path.
+
+- **Prepare a version for later.** Run `npm run upload:production`. The
+  version receives no traffic. To publish that exact version, open
+  **Workers & Pages → mains-website → Deployments**, match the
+  `Website main <commit>` entry to the printed tag and select **Deploy**.
+- **Publish directly.** Run `npm run deploy:production` to build a fresh
+  version, send it 100% of traffic and verify the live homepage against the export.
+
+Both commands check that the checkout matches GitHub `main` before and after
+the build. They leave DNS, Worker routes and the redirect Worker unchanged.
+For rollback, choose the last working version under **Deployments**.
 
 ### Routing
 
