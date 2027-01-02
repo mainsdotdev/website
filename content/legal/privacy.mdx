@@ -1,7 +1,7 @@
 ---
 title: "Privacy Policy"
-description: "How Mains handles data on your devices, what goes to AI providers and Bridge, how shared links work, and how to delete your data."
-updated: "2026-12-25"
+description: "How Mains handles data on your devices, what goes to AI providers and Bridge, how sharing and publishing work, and how to delete your data."
+updated: "2027-01-02"
 ---
 
 ## In short
@@ -9,12 +9,13 @@ updated: "2026-12-25"
 - The mobile app pairs directly with **your computer** without a Mains account. It keeps a device credential and local copies of some of the data you view. Use **Settings → Forget this computer** to remove the pairing and its local data.
 - Your chosen **AI provider** can receive messages, attachments, conversation context and tool results. Features you enable can also send microphone audio, bookmark excerpts or previews from connected services.
 - If you [share a conversation by link](#sharing-a-conversation-by-link), anyone with the full link can read the shared messages and download the files you include without signing in. Links expire after 30 days, and you can turn them off sooner.
+- If you make your [Mains profile](#your-mains-account-and-profile) public, anyone can see it along with the pages and apps you publish on it. Anyone can read all the files in a published app. We can read public pages and apps, and pages you share by invitation.
 - **Bridge** is optional and requires an account. Your computer encrypts the content it syncs. Bridge also processes account, device and delivery information. Email [team@mains.dev](mailto:team@mains.dev?subject=Bridge%20account%20deletion) to request account deletion.
 - The apps contain no analytics, crash-reporting or advertising SDKs. This website sets no analytics cookies.
 
 ## Who this covers
 
-Mains is built by the Mains team ("we", "us"). This policy covers mains.dev, the Mains desktop app, the iPhone and Android companions, the standalone server and web interface you run, Mains Bridge and our conversation sharing service at share.mains.dev. The AI providers, code hosts and other services you connect process what they receive under their own policies.
+Mains is built by the Mains team ("we", "us"). This policy covers mains.dev, the Mains desktop app, the iPhone and Android companions, the standalone server and web interface you run, Mains accounts, Mains Bridge, and our sharing and publishing services at mains.dev, share.mains.dev and run.mains.dev. The AI providers, code hosts and other services you connect process what they receive under their own policies.
 
 <span id="pairing-your-phone-with-your-mac" className="block scroll-mt-28" aria-hidden="true" />
 
@@ -67,6 +68,50 @@ When you choose **Create link** on desktop or iPhone, your computer makes a read
 
 We keep the link ID, expiry time and a hash of your computer's publishing credential to verify who can turn off the link and prevent interrupted uploads from restoring it. We schedule these records for deletion 30 days after the link's original expiry date. To limit abuse, we use hashes of the publisher's IP address and credential to count requests and upload volume over periods of up to 24 hours.
 
+## Your Mains account and profile
+
+Publishing, sharing by invitation and Bridge use the same Mains account. You can use Mains and share a conversation by link without one.
+
+**Account and sign-in.** We use your name, email address, email verification status, account ID and sign-in records to manage access. If you sign in with GitHub, we use the account information GitHub shares during sign-in. For email-and-password sign-in, we store a salted password hash. Sign-in uses browser session cookies. We use request information such as IP addresses for security and abuse prevention. [Resend](https://resend.com/legal/privacy-policy) delivers account emails such as verification links, sign-in links and password resets. It receives the recipient address and the message needed for delivery.
+
+**Your profile.** A new profile is private. You can add a username, display name, picture, cover, bio and website. If you choose **Public**, anyone can see those details at mains.dev/u/@username. Your email address is not shown. Choosing **Private** again hides the profile and everything published on it, and making it public restores them.
+
+**Changing your username.** The old profile address stops working. For 30 days, only your account can take the old username back.
+
+## Sharing and publishing Atlas pages
+
+When you share an Atlas page, your computer uploads a read-only copy with its visible cover. **Include files** adds the images, media and attachments in the page. Uploaded originals keep their embedded metadata, which can include the location where a photo was taken. Later edits are not shared until you choose **Update page**.
+
+- **Only those invited.** We can read this copy. The people you invite must sign in to open it. We store the username or email address you enter and the account it belongs to, and check access each time the page is opened. Inviting an email address can send a reminder through Resend. If that address has no verified Mains account, the invitation expires after 30 days. People you invite see your username only if your profile is public.
+- **Anyone with the link.** Your computer encrypts this copy before upload. The key is in the part of the link after `#`, which the browser does not send to us. Anyone with the full link can open the page and forward it. We can see the account that shared it, file sizes and timing, but not the title or content. The link expires after 30 days, and updating the page starts a new 30-day period.
+- **Public profile.** We can read this copy. It appears on your profile and anyone can open it without signing in. It stays public until you unpublish it or make your profile private. Its title, description and preview image are available to messaging apps and other services that show link previews.
+
+**Search engines.** **Show in search engines** is off for a public page until you turn it on. We ask search engines not to index profiles, published apps, or any page where it is off.
+
+## Publishing apps
+
+When you publish an app, your computer uploads its whole package with the title, description and cover you choose. Anyone can run the app and read every file in it, including source code, embedded data and images you didn't choose as the cover. Your saved progress, app settings and chat history stay on your computer.
+
+**Running a published app.** Visitors don't need an account. The app runs in an isolated frame served from run.mains.dev. It has no access to the visitor's Mains account, and its security policy is set to block connections to other websites. What a visitor enters is kept in the browser's memory and cleared when they close the app. We do not store it.
+
+**Remixes.** If you turn on **Allow copies**, people who sign in can download a copy and make their own version. If they publish it, we store which app it is based on, so its page can link back to yours while yours is public.
+
+## What we keep for shared pages and apps
+
+Profiles, shared pages and published apps are stored on [Cloudflare](https://www.cloudflare.com/privacypolicy/). To limit abuse, we use hashes of the publisher's IP address and account to count requests and upload volume over periods of up to 24 hours.
+
+**When you open one.** We and Cloudflare process ordinary request information, such as your IP address and browser type, to deliver the page and keep the service secure. Your browser can store your theme and your list or grid choice. Opening an invited page uses session cookies to check that you have access.
+
+**When you unpublish or stop sharing.** We block new requests and delete the uploaded files from active storage. If a deletion fails, we try again during cleanup. For Atlas pages, we keep the old page ID and the date it was retired, so the address is never reused. The database's recovery history can hold removed records, such as titles and descriptions, for up to 30 days.
+
+Unpublishing does not remove copies other people saved, remixes they made, or previews and search results kept by other services. Deleting the original page or uninstalling the app on your computer does not unpublish it.
+
+**When you show something in Explore.** We open and review the version you submit. If an earlier version is already in Explore, we store the new one separately until we approve it, you withdraw it or you unpublish. If we ask for changes, we keep that version so you can continue from it, until you submit again, dismiss the request, turn off Explore or unpublish. We keep a record of our decisions and their reasons for one year.
+
+**When we remove content.** We keep its title, the reason and the date for as long as it stays blocked, so that it can't be published again and you can see why.
+
+**When someone reports content.** We use the report and the sender's contact details to look into it and reply. We may tell the publisher what the report is about.
+
 ## Optional Bridge sync on your computer
 
 Bridge is an optional service that syncs conversations, Atlas pages and files between approved computers. If the computer paired with your phone uses Bridge, it can sync content received from the phone according to that computer's Bridge settings.
@@ -74,7 +119,7 @@ Bridge is an optional service that syncs conversations, Atlas pages and files be
 ### What Bridge processes
 
 - **Encrypted sync content.** Your computer encrypts chat and Atlas content and files before upload. Bridge stores encrypted content and wrapped encryption keys. Your recovery code and the plaintext key that decrypts your content stay under your control.
-- **Accounts and sign-in.** Bridge uses your name, email address, email verification status, account ID and sign-in records to manage access. If you sign in with GitHub, we use the account information GitHub shares during sign-in. For email-and-password sign-in, we store a salted password hash. We use [Resend](https://resend.com/legal/privacy-policy) to deliver account emails such as verification links, sign-in links, password resets and beta invitations. Resend receives the recipient address and the message needed for delivery.
+- **Account.** Bridge uses your [Mains account](#your-mains-account-and-profile), including your account ID and email address, to manage access. We use [Resend](https://resend.com/legal/privacy-policy) to deliver beta invitations.
 - **Devices and operations.** Bridge uses device names and identifiers, public keys, approval and last-seen information, routing identifiers, file sizes, timestamps and storage usage to authorize devices, deliver updates and enforce quotas. Sign-in uses browser session cookies. The service uses request information such as IP addresses for security and abuse prevention. Bridge runs on [Cloudflare infrastructure](https://www.cloudflare.com/privacypolicy/).
 
 ### Bridge retention and account deletion
@@ -85,7 +130,7 @@ When deleted file data is removed from active storage, encrypted file parts may 
 
 To request deletion of your Bridge account and its associated hosted data, email [team@mains.dev](mailto:team@mains.dev?subject=Bridge%20account%20deletion) from the email address on your Bridge account if you can. You can also ask to delete specific Bridge data without closing the whole account. We may ask you to verify ownership and clarify the scope of the request. Keep your password, device tokens and recovery code private.
 
-An account deletion request covers the Bridge sign-in and hosted data associated with that account. Any copies held in the recovery archive or backups age out under the periods above. We may also retain limited records where required by law or legitimately needed for security or to handle a dispute. Local chats, files and exports on your computers or phone are managed on those devices. AI providers handle deletion of the data they received under their own policies.
+An account deletion request covers the Bridge sign-in and hosted data associated with that account. Bridge, profiles and publishing share one Mains account, so closing it also removes your profile, shared pages and published apps. Any copies held in the recovery archive or backups age out under the periods above. We may also retain limited records where required by law or legitimately needed for security or to handle a dispute. Local chats, files and exports on your computers or phone are managed on those devices. AI providers handle deletion of the data they received under their own policies.
 
 ## What reaches the AI provider
 
@@ -133,6 +178,12 @@ Skill and plugin artwork may be loaded from HTTPS image addresses supplied by yo
 **On the computer.** Revoke a paired phone under **Settings → Mains Connect → Devices**. Use **Delete** to remove a conversation. Archived conversations stay in your data. On Mac, removing the app can leave data in Application Support. For a standalone server, its storage depends on your configuration.
 
 **Shared conversations.** Choose **Turn off link** in the conversation's sharing menu to stop sharing without deleting the original. See [Sharing a conversation by link](#sharing-a-conversation-by-link) for what happens to shared copies.
+
+**Shared and published Atlas pages.** Go to **Settings → Atlas → Shared Atlas pages → Manage pages** to unpublish a page or stop sharing it, including from another computer.
+
+**Published apps.** Go to **Settings → Account → Profile**, open **Manage apps** and choose **Unpublish**. See [What we keep for shared pages and apps](#what-we-keep-for-shared-pages-and-apps).
+
+**Your Mains account.** Email [team@mains.dev](mailto:team@mains.dev?subject=Mains%20account%20deletion) from the address on your account if you can. Deleting the account also removes your profile, shared pages, published apps and Bridge data. We may ask you to verify ownership.
 
 **On Bridge.** See [Bridge retention and account deletion](#bridge-retention-and-account-deletion) for the request process and how recovery copies expire.
 
